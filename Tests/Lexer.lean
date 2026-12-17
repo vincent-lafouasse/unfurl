@@ -17,10 +17,10 @@ structure Result extends Spec where
   status : TestStatus
   actual : Except LexError Token
 
-instance : BEq (Except LexError Token) where
+instance [BEq ε] [BEq α] : BEq (Except ε α) where
   beq ex1 ex2 :=
     match ex1, ex2 with
-    | .ok tok1, .ok tok2 => tok1 == tok2
+    | .ok a1, .ok a2 => a1 == a2
     | .error err1, .error err2 => err1 == err2
     | _, _ => false
 
