@@ -17,23 +17,10 @@ structure Result extends Spec where
   status : TestStatus
   actual : Except LexError Token
 
-instance [BEq ε] [BEq α] : BEq (Except ε α) where
-  beq ex1 ex2 :=
-    match ex1, ex2 with
-    | .ok a1, .ok a2 => a1 == a2
-    | .error err1, .error err2 => err1 == err2
-    | _, _ => false
-
 def runTest (spec : Spec) : Result :=
   let actual := nextToken spec.input |> Except.map Prod.fst
   let status := if spec.expected == actual then .pass else .fail
   { toSpec := spec, status, actual }
-
-instance [ToString ε] [ToString α] : ToString (Except ε α) where
-  toString ex :=
-    match ex with
-    | .ok a => s!"Ok {a}"
-    | .error err => s!"Err {err}"
 
 def testReport (res : Result) : String :=
   s!"{res.name}\n" ++ s!"for input\n\t{res.input}\n" ++ s!"expected\n\t{res.expected}\n" ++
