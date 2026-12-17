@@ -17,8 +17,8 @@ abbrev Output :=
 abbrev Case :=
   TestSuite.Case Input Output
 
-def formatSuccess (case_name : String) : String :=
-  s!"{case_name} OK"
+def formatSuccess (caseName : String) : String :=
+  s!"{caseName} OK"
 
 def formatFailure (case : Case) (actual : Output) : String :=
   s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
