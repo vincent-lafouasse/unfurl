@@ -51,7 +51,9 @@ protected def cases : List LexerTest.Case :=
     ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .rParen⟩,
   ]
 
-protected def suite : TestSuite.TestSuite LexerTest.Input LexerTest.Output :=
+protected def TestSuite := TestSuite.TestSuite LexerTest.Input LexerTest.Output
+
+protected def suite : LexerTest.TestSuite :=
   ⟨LexerTest.checker, LexerTest.cases⟩
 
 end LexerTest
