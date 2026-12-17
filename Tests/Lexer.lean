@@ -12,14 +12,8 @@ structure LexerTestSpec where
   expected : Except LexError Token
 
 structure LexerTestResult extends LexerTestSpec where
-  status : PassFail
+  status : TestStatus
   actual : Except LexError Token
-
-instance : ToString PassFail where
-  toString status :=
-    match status with
-    | .pass => "Pass"
-    | .fail => "Fail"
 
 def testExpectEq (e1 e2 : Except LexError Token) : Bool :=
   match e1, e2 with
@@ -54,7 +48,7 @@ public def runLexerTests : IO Bool := do
   let nTest := List.length specs
   let nFail := List.length reports
   let nOk := nTest - nFail
-  let status := if nFail == 0 then PassFail.pass else PassFail.fail
+  let status := if nFail == 0 then TestStatus.pass else TestStatus.fail
   let () ← List.foldlM (λ () report => IO.println report) () reports
   let () ← IO.println s!"{status}: {nOk}/{nTest}"
   return nFail == 0
