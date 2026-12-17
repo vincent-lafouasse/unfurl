@@ -29,8 +29,13 @@ partial def iter (input : String.Slice) (len : Nat) : Option String.Slice :=
 def gather_atom (input : String.Slice) : Option String.Slice :=
   iter input 0 |> Option.filter λ s => not (String.Slice.isEmpty s)
 
-def parse_atom (input : String.Slice) : Except LexError (Token × String.Slice) :=
-  sorry
+def parse_atom (input : String.Slice) (start : Char) : Except LexError (Token × String.Slice) :=
+  match gather_atom input with
+  | .none => throw (.UnrecognizedChar start)
+  | .some s => pure s
+    >>= λ raw =>
+      match start with
+      | _ => sorry
 
 def next_token (input : String.Slice) : Except LexError (Token × String.Slice) := do
   let c ← match input.front? with
@@ -39,7 +44,7 @@ def next_token (input : String.Slice) : Except LexError (Token × String.Slice) 
   match c with
   | '(' => pure (.LParen, input.drop 1)
   | ')' => pure (.RParen, input.drop 1)
-  | _ => throw (.UnrecognizedChar c)
+  | _ => parse_atom input c
 
 end SExpr
 
