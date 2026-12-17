@@ -48,9 +48,9 @@ protected def checker : TestSuite.Checker LexerTest.Input LexerTest.Output :=
 protected def cases : List LexerTest.Case :=
   [
     ⟨"LParen no whitespace", "(", pure .lParen⟩,
-    ⟨"RParen no whitespace", ")", pure .lParen⟩,
+    ⟨"RParen no whitespace", ")", pure .rParen⟩,
     ⟨"LParen leading whitespace", "   \t\t\t\n\n\n\n(", pure .lParen⟩,
-    ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .lParen⟩,
+    ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .rParen⟩,
   ]
 
 protected def suite : TestSuite.TestSuite LexerTest.Input LexerTest.Output :=
