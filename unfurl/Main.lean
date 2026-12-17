@@ -93,6 +93,8 @@ structure SExpr.LexerTestResult extends LexerTestSpec where
   status : PassFail
   actual : Except LexError Token
 
+deriving instance BEq for PassFail
+
 instance : ToString PassFail where
   toString status :=
     match status with
@@ -111,5 +113,28 @@ def SExpr.run_test (spec : LexerTestSpec) : LexerTestResult :=
   let status := if test_expect_eq spec.expected actual then .pass else .fail
   { toLexerTestSpec := spec, status, actual }
 
+open SExpr in
+instance : ToString (Except LexError Token) where
+  toString ex :=
+    match ex with
+    | .ok tok => s!"Ok {tok}"
+    | .error err => s!"Err {err}"
+
+open SExpr in
+def test_report (res : LexerTestResult) : String :=
+  s!"{res.name}\n" ++
+  s!"for input\n\t{res.input}" ++
+  s!"expected\n\t{res.expected}" ++
+  s!"was\n\t{res.actual}\n"
+
 def main : IO Unit :=
+  let specs : List SExpr.LexerTestSpec := [
+    ⟨"LParen 1", "(", pure .LParen⟩
+  ]
+  let results := List.map SExpr.run_test specs
+  let reports : List String := List.foldl
+    (λ (acc : List String) (res : SExpr.LexerTestResult) =>
+      if res.status == .fail
+      then List.cons (test_report res) acc else acc)
+    [] (List.reverse results)
   IO.println s!"Hello, {hello}!"
