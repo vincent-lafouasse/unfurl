@@ -80,5 +80,34 @@ def next_token (input : String.Slice) : Except LexError (Token × String.Slice) 
 
 end SExpr
 
+structure SExpr.LexerTestSpec where
+  name : String
+  input : String
+  expected : Except LexError Token
+
+inductive PassFail where
+  | pass
+  | fail
+
+structure SExpr.LexerTestResult extends LexerTestSpec where
+  status : PassFail
+  actual : Except LexError Token
+
+instance : ToString PassFail where
+  toString pf :=
+    match pf with
+    | .pass => "Pass"
+    | .fail => "Fail"
+
+open SExpr in
+deriving instance Beq for (Except LexerError Token) -- fails
+
+def SExpr.run_test (spec : LexerTestSpec) : LexerTestResult :=
+  let actual := next_token spec.input
+    |> Except.map Prod.fst
+  if spec.expected == actual
+  then sorry
+  else sorry
+
 def main : IO Unit :=
   IO.println s!"Hello, {hello}!"
