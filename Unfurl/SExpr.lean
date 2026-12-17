@@ -9,8 +9,7 @@ inductive Token where
   | string (s : String.Slice)
   | integer (i : Int)
   | eof
-
-deriving instance BEq for Token
+  deriving BEq
 
 instance : ToString Token where
   toString tok :=
@@ -25,8 +24,7 @@ instance : ToString Token where
 inductive LexError where
   | unrecognizedChar (c : Char)
   | malformedAtom (lexeme : String.Slice)
-
-deriving instance BEq for LexError
+  deriving BEq
 
 instance : ToString LexError where
   toString err :=
