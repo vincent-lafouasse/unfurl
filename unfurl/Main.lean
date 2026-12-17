@@ -14,7 +14,10 @@ inductive LexError where
   | UnrecognizedChar (c : Char)
   | MalformedAtom (lexeme : String.Slice)
 
-def atom_c? (c : Char) : Bool := sorry
+def atom_c? (c : Char) : Bool :=
+  match c with
+  | '(' | ')' | '-' | '_' | '"' => true
+  | _ => c.isAlphanum
 
 partial def iter (input : String.Slice) (len : Nat) : Option String.Slice :=
   let maybe_c : Option Char := (input.drop len).front?
