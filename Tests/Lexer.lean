@@ -2,45 +2,58 @@ module
 
 import all Unfurl.SExpr
 
-import Tests.Infra
+public import Tests.Infra
 
 namespace LexerTest
 
 open SExpr
 
-structure Spec where
-  name : String
-  input : String
-  expected : Except LexError Token
+protected abbrev Input :=
+  String
 
-structure Result extends Spec where
-  status : TestInfra.TestStatus
-  actual : Except LexError Token
+instance : ToString LexerTest.Input where
+  toString s := s
 
-def runTest (spec : Spec) : Result :=
-  let actual := nextToken spec.input |> Except.map Prod.fst
-  let status := if spec.expected == actual then .pass else .fail
-  { toSpec := spec, status, actual }
+protected abbrev Output :=
+  Except LexError Token
 
-def testReport (res : Result) : String :=
-  s!"{res.name}\n" ++ s!"for input\n\t{res.input}\n" ++ s!"expected\n\t{res.expected}\n" ++
-    s!"was\n\t{res.actual}\n"
+deriving instance BEq, ToString for LexerTest.Output
 
-public def runSuite : IO Bool := do
-  let specs : List Spec := [⟨"LParen 1", "(", pure .lParen⟩]
-  let results := List.map runTest specs
-  let reports : List String :=
-    List.foldl
-        (λ (acc : List String) (res : Result) =>
-          if res.status == .fail then List.cons (testReport res) acc else acc)
-        [] (List.reverse results) |>
-      List.reverse
-  let nTest := List.length specs
-  let nFail := List.length reports
-  let nOk := nTest - nFail
-  let status : TestInfra.TestStatus := if nFail == 0 then .pass else .fail
-  let () ← List.foldlM (λ () report => IO.println report) () reports
-  let () ← IO.println s!"{status}: {nOk}/{nTest}"
-  return nFail == 0
+protected abbrev Case :=
+  TestSuite.Case LexerTest.Input LexerTest.Output
+
+protected abbrev Outcome :=
+  TestSuite.Outcome
+
+def formatSuccess (case_name : String) : String :=
+  s!"{case_name} OK"
+
+def formatFailure (case : LexerTest.Case) (actual : LexerTest.Output) : String :=
+  s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
+    s!"was\n\t{actual}\n"
+
+protected def run (input : LexerTest.Input) : LexerTest.Output :=
+  nextToken input |> Except.map Prod.fst
+
+protected def report (case : LexerTest.Case) (actual : LexerTest.Output) : String :=
+  if case.expected == actual then formatSuccess case.name else formatFailure case actual
+
+protected def Checker : TestSuite.Checker LexerTest.Input LexerTest.Output where
+  run := run
+  report := report
+
+protected def checker : TestSuite.Checker LexerTest.Input LexerTest.Output :=
+  ⟨LexerTest.run, LexerTest.report⟩
+
+protected def cases : List LexerTest.Case :=
+  [
+    ⟨"LParen no whitespace", "(", pure .lParen⟩,
+    ⟨"RParen no whitespace", ")", pure .lParen⟩,
+    ⟨"LParen leading whitespace", "   \t\t\t\n\n\n\n(", pure .lParen⟩,
+    ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .lParen⟩,
+  ]
+
+protected def suite : TestSuite.TestSuite LexerTest.Input LexerTest.Output :=
+  ⟨LexerTest.checker, LexerTest.cases⟩
 
 end LexerTest

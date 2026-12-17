@@ -4,19 +4,6 @@ universe u v
 
 namespace TestInfra
 
--- deprecated, won't exist soon
-public inductive TestStatus where
-  | pass
-  | fail
-  deriving BEq
-
--- deprecated, won't exist soon
-public instance : ToString TestStatus where
-  toString status :=
-    match status with
-    | .pass => "Pass"
-    | .fail => "Fail"
-
 public instance [BEq ε] [BEq α] : BEq (Except ε α) where
   beq ex1 ex2 :=
     match ex1, ex2 with
@@ -53,8 +40,8 @@ public structure TestSuite (α : Type u) (β : Type v) where
   checker : Checker α β
   cases : List (Case α β)
 
-def checkSuite [BEq β] (checker : Checker α β) (suite : List (Case α β)) : List Outcome :=
-  List.map (check checker) suite
+def checkSuite [BEq β] (suite : TestSuite α β) : List Outcome :=
+  List.map (check suite.checker) suite.cases
 
 public structure Summary where
   passed : Nat := 0
