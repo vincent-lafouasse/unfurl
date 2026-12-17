@@ -3,17 +3,19 @@ version = "0.1.0"
 defaultTargets = ["unfurl"]
 testDriver = "tests"
 
-[[lean_lib]]
-name = "Unfurl"
-
-[[lean_lib]]
-name = "Test"
-globs = ["Test.+"]
-
 [[lean_exe]]
 name = "unfurl"
 root = "Main"
 
+[[lean_lib]]
+name = "unfurl-core"
+roots = ["Unfurl.Entry"]
+globs = ["Unfurl.+"]
+
 [[lean_exe]]
 name = "tests"
 root = "Test.Main"
+
+[[lean_lib]]
+name = "unfurl-tests"
+globs = ["Test.+"]
