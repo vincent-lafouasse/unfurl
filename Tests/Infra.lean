@@ -34,7 +34,7 @@ public structure Outcome where
 
 public structure Checker (α β : Type u) where
   run : α → β
-  report : Case α β → β → String
+  report : (case : Case α β) → (actual : β) → String
 
 public def check {α β : Type u} [BEq β] (checker : Checker α β) (case : Case α β) : Outcome :=
     let actual := checker.run case.input
@@ -59,6 +59,6 @@ public def present (outcomes : List Outcome) : IO Summary :=
       if !oc.pass then
         IO.println oc.report
     pure { passed, total }
-  List.foldlM f ({} : Summary) outcomes
+  List.foldlM f (init := {}) outcomes
 
 end Test
