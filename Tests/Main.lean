@@ -3,8 +3,9 @@ module
 import all Tests.Infra
 import all Tests.Lexer
 
+open LexerTest in
 def lexerRunSuite : IO UInt32 := do
-  let suite := LexerTest.suite
+  let suite := suite
   let outcomes := TestSuite.checkSuite suite
   let summary ← TestSuite.present outcomes
   let () ← IO.println s!"Lexer tests: {summary.passed}/{summary.total}"

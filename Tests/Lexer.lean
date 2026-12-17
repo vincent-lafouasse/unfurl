@@ -8,42 +8,43 @@ namespace LexerTest
 
 open SExpr
 
-protected abbrev Input :=
+abbrev Input :=
   String
 
-instance : ToString LexerTest.Input where
+instance : ToString Input where
   toString s := s
 
-protected abbrev Output :=
+abbrev Output :=
   Except LexError Token
 
-deriving instance BEq, ToString for LexerTest.Output
+deriving instance BEq, ToString for Output
 
-protected abbrev Case :=
-  TestSuite.Case LexerTest.Input LexerTest.Output
+abbrev Case :=
+  TestSuite.Case Input Output
 
-protected abbrev Outcome :=
+abbrev Outcome :=
   TestSuite.Outcome
 
 def formatSuccess (case_name : String) : String :=
   s!"{case_name} OK"
 
-def formatFailure (case : LexerTest.Case) (actual : LexerTest.Output) : String :=
+def formatFailure (case : Case) (actual : Output) : String :=
   s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
     s!"was\n\t{actual}\n"
 
-protected def run (input : LexerTest.Input) : LexerTest.Output :=
+def run (input : Input) : Output :=
   nextToken input |> Except.map Prod.fst
 
-protected def report (case : LexerTest.Case) (actual : LexerTest.Output) : String :=
+def report (case : Case) (actual : Output) : String :=
   if case.expected == actual then formatSuccess case.name else formatFailure case actual
 
-protected def Checker := TestSuite.Checker LexerTest.Input LexerTest.Output
+def Checker :=
+  TestSuite.Checker Input Output
 
-protected def checker : LexerTest.Checker :=
-  ⟨LexerTest.run, LexerTest.report⟩
+def checker : Checker :=
+  ⟨run, report⟩
 
-protected def cases : List LexerTest.Case :=
+def cases : List Case :=
   [
     ⟨"LParen no whitespace", "(", pure .lParen⟩,
     ⟨"RParen no whitespace", ")", pure .rParen⟩,
@@ -51,9 +52,10 @@ protected def cases : List LexerTest.Case :=
     ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .rParen⟩,
   ]
 
-protected def TestSuite := TestSuite.TestSuite LexerTest.Input LexerTest.Output
+def TestSuite :=
+  TestSuite.TestSuite Input Output
 
-protected def suite : LexerTest.TestSuite :=
-  ⟨LexerTest.checker, LexerTest.cases⟩
+def suite : TestSuite :=
+  ⟨checker, cases⟩
 
 end LexerTest
