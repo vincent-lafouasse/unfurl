@@ -137,4 +137,9 @@ def main : IO Unit := do
       if res.status == .fail
       then List.cons (test_report res) acc else acc)
     [] (List.reverse results) |> List.reverse
+  let n_test := List.length specs
+  let n_fail := List.length reports
+  let n_ok := n_test - n_fail
+  let status := if n_fail == 0 then PassFail.pass else PassFail.fail
   let () ← List.foldlM (λ () report => IO.println report) () reports
+  let () ← IO.println s!"{status}: {n_ok}/{n_test}"
