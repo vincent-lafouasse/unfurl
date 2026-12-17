@@ -4,11 +4,13 @@ universe u v
 
 namespace TestInfra
 
+-- deprecated, won't exist soon
 public inductive TestStatus where
   | pass
   | fail
   deriving BEq
 
+-- deprecated, won't exist soon
 public instance : ToString TestStatus where
   toString status :=
     match status with
