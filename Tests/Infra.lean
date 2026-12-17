@@ -35,36 +35,29 @@ section check
 public structure Checker (α β : Type u) [BEq β] [ToString β] [ToString α] where
   run : α → β
   report : Case α β → β → String
-  check : Case α β → Outcome
 
-def Checker.make (α β : Type u) [BEq β] [ToString β] [ToString α] (run : α → β)
-    (report : Case α β → β → String) : Checker α β
-    where
-  run := run
-  report := report
-  check c :=
-    let actual := run c.input
-    let name := c.name
-    let pass := c.expected == actual
-    let report := report c actual
+public def check {α β : Type u} [BEq β] [ToString β] [ToString α] (checker : Checker α β)
+    (case : Case α β) : Outcome :=
+    let actual := checker.run case.input
+    let name := case.name
+    let pass := case.expected == actual
+    let report := checker.report case actual
     { name, pass, report }
 
-def runSuite (α β : Type u) [BEq β] [ToString β] [ToString α] (suite : List (Case α β))
+public def runSuite (α β : Type u) [BEq β] [ToString β] [ToString α] (suite : List (Case α β))
     (checker : Checker α β) : List Outcome :=
-  let suite := List.reverse suite
-  let outcomes := List.map checker.check suite
-  List.reverse outcomes
+  List.map (check checker) suite
 
 public structure Summary where
   passed : Int := 0
   total : Int := 0
 
-def present (outcomes : List Outcome) : IO Summary :=
+public def present (outcomes : List Outcome) : IO Summary :=
   let f (acc : Summary) (oc : Outcome) : IO Summary := do
     let pass := if oc.pass then 1 else 0
     let passed := acc.passed + pass
     let total := acc.total + 1
-    let () ← IO.println oc.report
+    let () ← if oc.pass then IO.println oc.report
     pure { passed, total }
   List.foldlM f ({} : Summary) outcomes
 
