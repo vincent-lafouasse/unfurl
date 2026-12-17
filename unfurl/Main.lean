@@ -10,6 +10,18 @@ inductive Token where
   | Integer (i : Int)
   | Eof
 
+deriving instance BEq for Token
+
+instance : ToString Token where
+  toString tok :=
+    match tok with
+    | .LParen => "Lparen"
+    | .RParen => "Rparen"
+    | .Identifier id => s!"Identifier({id})"
+    | .String s => s!"String({s})"
+    | .Integer i => s!"Integer({i})"
+    | .Eof => "Eof"
+
 inductive LexError where
   | UnrecognizedChar (c : Char)
   | MalformedAtom (lexeme : String.Slice)
