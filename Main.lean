@@ -1,4 +1,6 @@
+module
+
 import Unfurl.Entry
 
-def main : IO Unit :=
+public def main : IO Unit :=
   pure ()

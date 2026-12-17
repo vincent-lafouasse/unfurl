@@ -1,3 +1,5 @@
+module
+
 namespace SExpr
 
 inductive Token where

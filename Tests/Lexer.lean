@@ -1,4 +1,6 @@
-import Unfurl.SExpr
+module
+
+import all Unfurl.SExpr
 
 structure SExpr.LexerTestSpec where
   name : String
