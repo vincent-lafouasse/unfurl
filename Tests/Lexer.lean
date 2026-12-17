@@ -2,6 +2,8 @@ module
 
 import all Unfurl.SExpr
 
+import Tests.Infra
+
 namespace SExpr
 
 structure LexerTestSpec where
@@ -9,15 +11,9 @@ structure LexerTestSpec where
   input : String
   expected : Except LexError Token
 
-inductive PassFail where
-  | pass
-  | fail
-
 structure LexerTestResult extends LexerTestSpec where
   status : PassFail
   actual : Except LexError Token
-
-deriving instance BEq for PassFail
 
 instance : ToString PassFail where
   toString status :=
