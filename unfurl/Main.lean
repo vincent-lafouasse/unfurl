@@ -1,4 +1,44 @@
 import Unfurl
 
+namespace SExpr
+
+inductive Token where
+  | LParen
+  | RParen
+  | Identifier (ident : String.Slice)
+  | String (s : String.Slice)
+  | Integer (i : Int)
+  | Eof
+
+inductive LexError where
+  | UnrecognizedChar (c : Char)
+  | MalformedAtom (lexeme : String.Slice)
+
+def atom_c? (c : Char) : Bool := sorry
+
+partial def iter (input : String.Slice) (len : Nat) : Option String.Slice :=
+  let maybe_c : Option Char := (input.drop len).front?
+  let maybe_c := Option.filter atom_c? maybe_c
+  match maybe_c with
+  | .none => pure (input.take len)
+  | .some _ => iter input (len + 1)
+
+def gather_atom (input : String.Slice) : Option String.Slice :=
+  iter input 0 |> Option.filter λ s => not (String.Slice.isEmpty s)
+
+def parse_atom (input : String.Slice) : Except LexError (Token × String.Slice) :=
+  sorry
+
+def next_token (input : String.Slice) : Except LexError (Token × String.Slice) := do
+  let c ← match input.front? with
+  | .some c => pure c
+  | .none => return (.Eof, input)
+  match c with
+  | '(' => pure (.LParen, input.drop 1)
+  | ')' => pure (.RParen, input.drop 1)
+  | _ => throw (.UnrecognizedChar c)
+
+end SExpr
+
 def main : IO Unit :=
   IO.println s!"Hello, {hello}!"
