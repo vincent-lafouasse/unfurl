@@ -29,10 +29,10 @@ def runTest (spec : Spec) : Result :=
   let status := if spec.expected == actual then .pass else .fail
   { toSpec := spec, status, actual }
 
-instance : ToString (Except LexError Token) where
+instance [ToString ε] [ToString α] : ToString (Except ε α) where
   toString ex :=
     match ex with
-    | .ok tok => s!"Ok {tok}"
+    | .ok a => s!"Ok {a}"
     | .error err => s!"Err {err}"
 
 def testReport (res : Result) : String :=
