@@ -20,7 +20,7 @@ public instance [BEq ε] [BEq α] : BEq (Except ε α) where
     | .error err1, .error err2 => err1 == err2
     | _, _ => false
 
-namespace Test
+namespace TestSuite
 
 public structure Case (α β : Type u) where
   name : String
@@ -61,4 +61,4 @@ public def present (outcomes : List Outcome) : IO Summary :=
     pure { passed, total }
   List.foldlM f (init := {}) outcomes
 
-end Test
+end TestSuite
