@@ -29,6 +29,17 @@ partial def iter (input : String.Slice) (len : Nat) : Option String.Slice :=
 def gather_atom (input : String.Slice) : Option String.Slice :=
   iter input 0 |> Option.filter λ s => not (String.Slice.isEmpty s)
 
+def ident_start_c? (c : Char) : Bool :=
+  (c == '_') || c.isAlpha
+
+def ident_body_c? (c : Char) : Bool :=
+  ident_start_c? c || c.isDigit
+
+def good_ident? (s : String.Slice) : Bool :=
+  match s.front? with
+  | .none => false
+  | .some _ => s.all ident_body_c?
+
 def parse_atom (input : String.Slice) (start : Char) : Except LexError (Token × String.Slice) :=
   match gather_atom input with
   | .none => throw (.UnrecognizedChar start)
