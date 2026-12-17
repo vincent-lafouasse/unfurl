@@ -16,7 +16,7 @@ inductive LexError where
 
 def atom_c? (c : Char) : Bool :=
   match c with
-  | '(' | ')' | '-' | '_' | '"' => true
+  | '-' | '_' | '"' => true
   | _ => c.isAlphanum
 
 partial def iter (input : String.Slice) (len : Nat) : Option String.Slice :=
