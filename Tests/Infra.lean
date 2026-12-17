@@ -56,6 +56,9 @@ public structure Summary where
   passed : Nat := 0
   total : Nat := 0
 
+public def Summary.ok (s : Summary) : Bool :=
+  s.passed == s.total
+
 public def present (outcomes : List Outcome) : IO Summary :=
   let f (acc : Summary) (oc : Outcome) : IO Summary := do
     let passed := acc.passed + if oc.pass then 1 else 0
