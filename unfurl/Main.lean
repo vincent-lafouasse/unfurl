@@ -26,6 +26,14 @@ inductive LexError where
   | UnrecognizedChar (c : Char)
   | MalformedAtom (lexeme : String.Slice)
 
+deriving instance BEq for LexError
+
+instance : ToString LexError where
+  toString err :=
+    match err with
+    | .UnrecognizedChar c => s!"UnrecognizedChar({c})"
+    | .MalformedAtom lexeme => s!"MalformedAtom({lexeme})"
+
 def atom_c? (c : Char) : Bool :=
   match c with
   | '-' | '_' | '"' => true
