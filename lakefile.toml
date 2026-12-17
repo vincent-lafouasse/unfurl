@@ -14,8 +14,13 @@ globs = ["Unfurl.+"]
 
 [[lean_exe]]
 name = "tests"
-root = "Test.Main"
+root = "Tests.Main"
 
 [[lean_lib]]
 name = "unfurl-tests"
-globs = ["Test.+"]
+globs = ["Tests.*"]
+
+[[require]]
+name = "lean-fmt"
+git = "https://github.com/jcreinhold/lean-fmt"
+rev = "v4.37.0"
