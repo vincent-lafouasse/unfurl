@@ -30,7 +30,7 @@ def run (input : Input) : Output :=
 def report (case : Case) (actual : Output) : String :=
   if case.expected == actual then formatSuccess case.name else formatFailure case actual
 
-def Checker :=
+abbrev Checker :=
   TestSuite.Checker Input Output
 
 def checker : Checker :=
@@ -44,7 +44,7 @@ def cases : List Case :=
     ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .rParen⟩,
   ]
 
-def TestSuite :=
+abbrev TestSuite :=
   TestSuite.TestSuite Input Output
 
 def suite : TestSuite :=
