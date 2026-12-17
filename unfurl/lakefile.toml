@@ -1,0 +1,10 @@
+name = "unfurl"
+version = "0.1.0"
+defaultTargets = ["unfurl"]
+
+[[lean_lib]]
+name = "Unfurl"
+
+[[lean_exe]]
+name = "unfurl"
+root = "Main"
