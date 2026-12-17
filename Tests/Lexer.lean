@@ -14,7 +14,7 @@ structure Spec where
   expected : Except LexError Token
 
 structure Result extends Spec where
-  status : TestStatus
+  status : TestInfra.TestStatus
   actual : Except LexError Token
 
 def runTest (spec : Spec) : Result :=
@@ -38,7 +38,7 @@ public def runSuite : IO Bool := do
   let nTest := List.length specs
   let nFail := List.length reports
   let nOk := nTest - nFail
-  let status := if nFail == 0 then TestStatus.pass else TestStatus.fail
+  let status : TestInfra.TestStatus := if nFail == 0 then .pass else .fail
   let () ← List.foldlM (λ () report => IO.println report) () reports
   let () ← IO.println s!"{status}: {nOk}/{nTest}"
   return nFail == 0
