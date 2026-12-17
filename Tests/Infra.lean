@@ -47,8 +47,7 @@ public def check [BEq β] (checker : Checker α β) (case : Case α β) : Outcom
     let report := checker.report case actual
     { name, pass, report }
 
-public def checkSuite [BEq β] (checker : Checker α β) (suite : List (Case α β)) :
-    List Outcome :=
+public def checkSuite [BEq β] (checker : Checker α β) (suite : List (Case α β)) : List Outcome :=
   List.map (check checker) suite
 
 public structure Summary where
