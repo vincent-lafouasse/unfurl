@@ -1,4 +1,4 @@
-import Test.Lexer
+import Tests.Lexer
 
 def main : IO UInt32 := do
   let ok ← runLexerTests

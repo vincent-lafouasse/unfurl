@@ -28,8 +28,7 @@ def SExpr.testExpectEq (e1 e2 : Except LexError Token) : Bool :=
   | _, _ => false
 
 def SExpr.runTest (spec : LexerTestSpec) : LexerTestResult :=
-  let actual := nextToken spec.input
-    |> Except.map Prod.fst
+  let actual := nextToken spec.input |> Except.map Prod.fst
   let status := if testExpectEq spec.expected actual then .pass else .fail
   { toLexerTestSpec := spec, status, actual }
 
@@ -42,21 +41,18 @@ instance : ToString (Except LexError Token) where
 
 open SExpr in
 def testReport (res : LexerTestResult) : String :=
-  s!"{res.name}\n" ++
-  s!"for input\n\t{res.input}\n" ++
-  s!"expected\n\t{res.expected}\n" ++
-  s!"was\n\t{res.actual}\n"
+  s!"{res.name}\n" ++ s!"for input\n\t{res.input}\n" ++ s!"expected\n\t{res.expected}\n" ++
+    s!"was\n\t{res.actual}\n"
 
 def runLexerTests : IO Bool := do
-  let specs : List SExpr.LexerTestSpec := [
-    ⟨"LParen 1", "(", pure .lParen⟩
-  ]
+  let specs : List SExpr.LexerTestSpec := [⟨"LParen 1", "(", pure .lParen⟩]
   let results := List.map SExpr.runTest specs
-  let reports : List String := List.foldl
-    (λ (acc : List String) (res : SExpr.LexerTestResult) =>
-      if res.status == .fail
-      then List.cons (testReport res) acc else acc)
-    [] (List.reverse results) |> List.reverse
+  let reports : List String :=
+    List.foldl
+        (λ (acc : List String) (res : SExpr.LexerTestResult) =>
+          if res.status == .fail then List.cons (testReport res) acc else acc)
+        [] (List.reverse results) |>
+      List.reverse
   let nTest := List.length specs
   let nFail := List.length reports
   let nOk := nTest - nFail
