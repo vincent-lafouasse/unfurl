@@ -61,19 +61,25 @@ def goodIdent? (s : String.Slice) : Bool :=
 def parseAtom (input : String.Slice) (start : Char) : Except LexError (Token × String.Slice) :=
   match gatherAtom input with
   | .none => throw (.unrecognizedChar start)
-  | .some s => pure s
-    >>= λ s =>
+  | .some s =>
+    pure s >>= λ s =>
       if goodIdent? s then pure (.identifier s, input.drop s.length) -- length is deprecated somehow
       else throw (.malformedAtom s)
 
 def nextToken (input : String.Slice) : Except LexError (Token × String.Slice) := do
   let input := input.dropWhile Char.isWhitespace
-  let c ← match input.front? with
-  | .some c => pure c
-  | .none => return (.eof, input)
+  let c ←
+    match input.front? with
+    | .some c =>
+      pure c
+    | .none =>
+      return (.eof, input)
   match c with
-  | '(' => pure (.lParen, input.drop 1)
-  | ')' => pure (.rParen, input.drop 1)
-  | _ => parseAtom input c
+  | '(' =>
+    pure (.lParen, input.drop 1)
+  | ')' =>
+    pure (.rParen, input.drop 1)
+  | _ =>
+    parseAtom input c
 
 end SExpr
