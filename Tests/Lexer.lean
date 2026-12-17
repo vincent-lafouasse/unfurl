@@ -11,19 +11,11 @@ open SExpr
 abbrev Input :=
   String
 
-instance : ToString Input where
-  toString s := s
-
 abbrev Output :=
   Except LexError Token
 
-deriving instance BEq, ToString for Output
-
 abbrev Case :=
   TestSuite.Case Input Output
-
-abbrev Outcome :=
-  TestSuite.Outcome
 
 def formatSuccess (case_name : String) : String :=
   s!"{case_name} OK"
