@@ -1,6 +1,6 @@
 module
 
-import all Tests.Infra
+import all Tests.Infra.TestSuite
 import all Tests.Lexer
 
 open TestSuite in

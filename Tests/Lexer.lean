@@ -2,7 +2,8 @@ module
 
 import all Unfurl.SExpr
 
-public import Tests.Infra
+public import Tests.Infra.Instances
+public import Tests.Infra.TestSuite
 
 namespace LexerTest
 
