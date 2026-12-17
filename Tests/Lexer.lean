@@ -17,7 +17,7 @@ structure Result extends Spec where
   status : TestStatus
   actual : Except LexError Token
 
-def testExpectEq (e1 e2 : Except LexError Token) : Bool :=
+def testExceptEq (e1 e2 : Except LexError Token) : Bool :=
   match e1, e2 with
   | .ok tok1, .ok tok2 => tok1 == tok2
   | .error err1, .error err2 => err1 == err2
@@ -25,7 +25,7 @@ def testExpectEq (e1 e2 : Except LexError Token) : Bool :=
 
 def runTest (spec : Spec) : Result :=
   let actual := nextToken spec.input |> Except.map Prod.fst
-  let status := if testExpectEq spec.expected actual then .pass else .fail
+  let status := if testExceptEq spec.expected actual then .pass else .fail
   { toSpec := spec, status, actual }
 
 instance : ToString (Except LexError Token) where
