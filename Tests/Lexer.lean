@@ -4,14 +4,16 @@ import all Unfurl.SExpr
 
 import Tests.Infra
 
-namespace SExpr
+namespace LexerTest
 
-structure LexerTestSpec where
+open SExpr
+
+structure Spec where
   name : String
   input : String
   expected : Except LexError Token
 
-structure LexerTestResult extends LexerTestSpec where
+structure Result extends Spec where
   status : TestStatus
   actual : Except LexError Token
 
@@ -21,10 +23,10 @@ def testExpectEq (e1 e2 : Except LexError Token) : Bool :=
   | .error err1, .error err2 => err1 == err2
   | _, _ => false
 
-def runTest (spec : LexerTestSpec) : LexerTestResult :=
+def runTest (spec : Spec) : Result :=
   let actual := nextToken spec.input |> Except.map Prod.fst
   let status := if testExpectEq spec.expected actual then .pass else .fail
-  { toLexerTestSpec := spec, status, actual }
+  { toSpec := spec, status, actual }
 
 instance : ToString (Except LexError Token) where
   toString ex :=
@@ -32,16 +34,16 @@ instance : ToString (Except LexError Token) where
     | .ok tok => s!"Ok {tok}"
     | .error err => s!"Err {err}"
 
-def testReport (res : LexerTestResult) : String :=
+def testReport (res : Result) : String :=
   s!"{res.name}\n" ++ s!"for input\n\t{res.input}\n" ++ s!"expected\n\t{res.expected}\n" ++
     s!"was\n\t{res.actual}\n"
 
-public def runLexerTests : IO Bool := do
-  let specs : List LexerTestSpec := [⟨"LParen 1", "(", pure .lParen⟩]
+public def runSuite : IO Bool := do
+  let specs : List Spec := [⟨"LParen 1", "(", pure .lParen⟩]
   let results := List.map runTest specs
   let reports : List String :=
     List.foldl
-        (λ (acc : List String) (res : LexerTestResult) =>
+        (λ (acc : List String) (res : Result) =>
           if res.status == .fail then List.cons (testReport res) acc else acc)
         [] (List.reverse results) |>
       List.reverse
@@ -53,4 +55,4 @@ public def runLexerTests : IO Bool := do
   let () ← IO.println s!"{status}: {nOk}/{nTest}"
   return nFail == 0
 
-end SExpr
+end LexerTest
