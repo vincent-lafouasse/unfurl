@@ -127,7 +127,7 @@ def test_report (res : LexerTestResult) : String :=
   s!"expected\n\t{res.expected}" ++
   s!"was\n\t{res.actual}\n"
 
-def main : IO Unit :=
+def main : IO Unit := do
   let specs : List SExpr.LexerTestSpec := [
     ⟨"LParen 1", "(", pure .LParen⟩
   ]
@@ -136,5 +136,5 @@ def main : IO Unit :=
     (λ (acc : List String) (res : SExpr.LexerTestResult) =>
       if res.status == .fail
       then List.cons (test_report res) acc else acc)
-    [] (List.reverse results)
-  IO.println s!"Hello, {hello}!"
+    [] (List.reverse results) |> List.reverse
+  let () ← List.foldlM (λ () report => IO.println report) () reports
