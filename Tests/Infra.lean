@@ -1,6 +1,6 @@
 module
 
-universe u
+universe u v
 
 namespace TestInfra
 
@@ -26,7 +26,7 @@ end TestInfra
 
 namespace TestSuite
 
-public structure Case (α β : Type u) where
+public structure Case (α : Type u) (β : Type v) where
   name : String
   input : α
   expected : β
@@ -36,18 +36,18 @@ public structure Outcome where
   pass : Bool
   report : String
 
-public structure Checker (α β : Type u) where
+public structure Checker (α : Type u) (β : Type v) where
   run : α → β
   report : (case : Case α β) → (actual : β) → String
 
-public def check {α β : Type u} [BEq β] (checker : Checker α β) (case : Case α β) : Outcome :=
+public def check [BEq β] (checker : Checker α β) (case : Case α β) : Outcome :=
     let actual := checker.run case.input
     let name := case.name
     let pass := case.expected == actual
     let report := checker.report case actual
     { name, pass, report }
 
-public def checkSuite {α β : Type u} [BEq β] (checker : Checker α β) (suite : List (Case α β)) :
+public def checkSuite [BEq β] (checker : Checker α β) (suite : List (Case α β)) :
     List Outcome :=
   List.map (check checker) suite
 
