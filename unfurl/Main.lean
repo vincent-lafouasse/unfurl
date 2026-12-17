@@ -123,8 +123,8 @@ instance : ToString (Except LexError Token) where
 open SExpr in
 def test_report (res : LexerTestResult) : String :=
   s!"{res.name}\n" ++
-  s!"for input\n\t{res.input}" ++
-  s!"expected\n\t{res.expected}" ++
+  s!"for input\n\t{res.input}\n" ++
+  s!"expected\n\t{res.expected}\n" ++
   s!"was\n\t{res.actual}\n"
 
 def main : IO Unit := do
