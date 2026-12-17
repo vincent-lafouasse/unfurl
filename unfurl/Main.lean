@@ -94,20 +94,22 @@ structure SExpr.LexerTestResult extends LexerTestSpec where
   actual : Except LexError Token
 
 instance : ToString PassFail where
-  toString pf :=
-    match pf with
+  toString status :=
+    match status with
     | .pass => "Pass"
     | .fail => "Fail"
 
-open SExpr in
-deriving instance Beq for (Except LexerError Token) -- fails
+def SExpr.test_expect_eq (e1 e2 : Except LexError Token) : Bool :=
+  match e1, e2 with
+  | .ok tok1, .ok tok2 => tok1 == tok2
+  | .error err1, .error err2 => err1 == err2
+  | _, _ => false
 
 def SExpr.run_test (spec : LexerTestSpec) : LexerTestResult :=
   let actual := next_token spec.input
     |> Except.map Prod.fst
-  if spec.expected == actual
-  then sorry
-  else sorry
+  let status := if test_expect_eq spec.expected actual then .pass else .fail
+  { toLexerTestSpec := spec, status, actual }
 
 def main : IO Unit :=
   IO.println s!"Hello, {hello}!"
