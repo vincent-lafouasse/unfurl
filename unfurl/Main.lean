@@ -44,9 +44,9 @@ def parse_atom (input : String.Slice) (start : Char) : Except LexError (Token ×
   match gather_atom input with
   | .none => throw (.UnrecognizedChar start)
   | .some s => pure s
-    >>= λ raw =>
-      match start with
-      | _ => sorry
+    >>= λ s =>
+      if good_ident? s then pure (.Identifier s, input.drop s.length) -- length is deprecated somehow
+      else throw (.MalformedAtom s)
 
 def next_token (input : String.Slice) : Except LexError (Token × String.Slice) := do
   let c ← match input.front? with
