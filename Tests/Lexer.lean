@@ -38,11 +38,9 @@ protected def run (input : LexerTest.Input) : LexerTest.Output :=
 protected def report (case : LexerTest.Case) (actual : LexerTest.Output) : String :=
   if case.expected == actual then formatSuccess case.name else formatFailure case actual
 
-protected def Checker : TestSuite.Checker LexerTest.Input LexerTest.Output where
-  run := run
-  report := report
+protected def Checker := TestSuite.Checker LexerTest.Input LexerTest.Output
 
-protected def checker : TestSuite.Checker LexerTest.Input LexerTest.Output :=
+protected def checker : LexerTest.Checker :=
   ⟨LexerTest.run, LexerTest.report⟩
 
 protected def cases : List LexerTest.Case :=
