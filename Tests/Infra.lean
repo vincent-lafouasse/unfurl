@@ -42,14 +42,18 @@ public structure Checker (α : Type u) (β : Type v) where
   run : α → β
   report : (case : Case α β) → (actual : β) → String
 
-public def check [BEq β] (checker : Checker α β) (case : Case α β) : Outcome :=
+def check [BEq β] (checker : Checker α β) (case : Case α β) : Outcome :=
     let actual := checker.run case.input
     let name := case.name
     let pass := case.expected == actual
     let report := checker.report case actual
     { name, pass, report }
 
-public def checkSuite [BEq β] (checker : Checker α β) (suite : List (Case α β)) : List Outcome :=
+public structure TestSuite (α : Type u) (β : Type v) where
+  checker : Checker α β
+  cases : List (Case α β)
+
+def checkSuite [BEq β] (checker : Checker α β) (suite : List (Case α β)) : List Outcome :=
   List.map (check checker) suite
 
 public structure Summary where
