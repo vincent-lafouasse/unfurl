@@ -49,6 +49,7 @@ def parse_atom (input : String.Slice) (start : Char) : Except LexError (Token ×
       else throw (.MalformedAtom s)
 
 def next_token (input : String.Slice) : Except LexError (Token × String.Slice) := do
+  let input := input.dropWhile Char.isWhitespace
   let c ← match input.front? with
   | .some c => pure c
   | .none => return (.Eof, input)
