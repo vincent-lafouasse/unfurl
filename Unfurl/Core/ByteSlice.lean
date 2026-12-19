@@ -25,8 +25,10 @@ public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s 
   | .none => init
   | .some b => foldl f (f init b) (s.slice 1)
 
-public def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
-  foldl (λ acc x => acc || pred x) false s
+public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
+  match s.front? with
+  | .none => false
+  | .some b => if pred b then true else (s.slice 1).any pred
 
 structure TraversalRemainder where
   bytes : Option ByteSlice
