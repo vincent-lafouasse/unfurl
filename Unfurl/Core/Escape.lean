@@ -10,7 +10,7 @@ public inductive Error where
   | invalid (lexeme : ByteSlice)
   | unterminated (lexeme : ByteSlice)
 
-def letterByteTable : Array (UInt8 × UInt8) :=
+def letterByteTableData : Array (UInt8 × UInt8) :=
   #[
     ('"'.toUInt8, '"'.toUInt8),
     ('\''.toUInt8, '\''.toUInt8),
@@ -25,20 +25,17 @@ def letterByteTable : Array (UInt8 × UInt8) :=
     ('v'.toUInt8, 0x0b),
   ]
 
+def sortByFst (table : Array (UInt8 × UInt8)) :=
+  table.qsort λ (x, _) (y, _) => x < y
+
+def letterByteTable : Array (UInt8 × UInt8) :=
+  sortByFst letterByteTableData
+
 def byteLetterTable : Array (UInt8 × UInt8) :=
-  #[
-    (0x07, 'a'.toUInt8),
-    (0x08, 'b'.toUInt8),
-    ('\t'.toUInt8, 't'.toUInt8),
-    ('\n'.toUInt8, 'n'.toUInt8),
-    (0x0b, 'v'.toUInt8),
-    (0x0c, 'f'.toUInt8),
-    ('\r'.toUInt8, 'r'.toUInt8),
-    (0x1b, 'e'.toUInt8),
-    ('"'.toUInt8, '"'.toUInt8),
-    ('\''.toUInt8, '\''.toUInt8),
-    ('\\'.toUInt8, '\\'.toUInt8),
-  ]
+  let swapped :=
+    let (fst, snd) := letterByteTableData.unzip
+    Array.zip snd fst
+  sortByFst swapped
 
 def isSorted (table : Array UInt8) :=
   let growing i := (table[i]! < table[i + 1]! : Bool)
