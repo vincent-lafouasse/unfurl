@@ -123,7 +123,7 @@ def formatFailure (case : Case) (actual : Output) : String :=
     s!"was\n\t{actual}\n"
 
 def run (input : Input) : Output :=
-  Lexer.new input.toUTF8.toByteSlice |>.nextToken |> Except.map Prod.snd
+  Lexer.new input.toUTF8.toByteSlice |> nextToken |> Except.map Prod.snd
 
 def slice (s : String) : ByteSlice :=
   (ByteArray.ofString s).get! |>.toByteSlice
@@ -212,7 +212,7 @@ abbrev Case :=
   TestSuite.Case Input Output
 
 partial def tokenize (l : Lexer) (acc : Array Token) : Except LexError (List Token) := do
-  let (l, tok) ← l.nextToken
+  let (l, tok) ← nextToken l
   let acc := acc.push tok
   if tok == .eof then pure acc.toList else tokenize l acc
 

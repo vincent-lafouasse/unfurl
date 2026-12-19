@@ -4,9 +4,6 @@ import Unfurl.Core
 
 namespace SExpr
 
--- dot notation on Lexer only finds SExpr.Lexer.* when SExpr is open
-open SExpr
-
 inductive Token where
   | lParen
   | rParen
@@ -69,8 +66,6 @@ def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
 
 end Atom
 
-namespace Lexer
-
 partial def skipTrivia (l : Lexer) : Lexer :=
   let l := if l.lookingAtChar ';' then l.skipToColumn1 else l
   let l := l.skipWhitespace
@@ -84,15 +79,13 @@ def parseString (l : Lexer) : Except LexError (Lexer × Token) := do
     pure (endLexer.advance, .string lexeme)
 
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
-  let l := l.skipTrivia
+  let l := skipTrivia l
   let some c := l.get? | return (l, .eof)
   let asChar : Char := c
   match asChar with
   | '(' => pure (l.advance, .lParen)
   | ')' => pure (l.advance, .rParen)
-  | '"' => l.parseString
+  | '"' => parseString l
   | _ => Atom.parse l c
-
-end Lexer
 
 end SExpr
