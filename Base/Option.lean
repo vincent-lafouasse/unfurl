@@ -9,13 +9,16 @@ public def Option.guardCond (cond : Bool) (b : β) : Option β :=
     .none
 
 public def Option.guardCondLazy (cond : Bool) (body : Thunk β) : Option β :=
-  Option.guardCond cond body.get
+  if cond then
+    .some body.get
+  else
+    .none
 
 public def Option.guardPred (a : α) (p : α → Bool) (b : β) : Option β :=
   Option.guardCond (p a) b
 
 public def Option.guardPredLazy (a : α) (p : α → Bool) (body : Thunk β) : Option β :=
-  Option.guardPred a p body.get
+  Option.guardCondLazy (p a) body
 
 public def Option.okOrElse (opt : Option α) (err : ε) : Except ε α :=
   match opt with
