@@ -47,6 +47,12 @@ partial def advanceWhile (l : Lexer) (pred : UInt8 → Bool) :=
   | .some _ => l.advance.advanceWhile pred
   | .none => l
 
+partial def skip (l : Lexer) (n : Nat) : Lexer :=
+  if n == 0 then l else l.advance.skip (n - 1)
+
+def take (l : Lexer) (n : Nat) : Lexer × ByteSlice :=
+  (l.skip n, l.source.slice (l.index) (l.index + n))
+
 end Lexer
 
 def either {α : Type} (pred : α → Bool) (pred' : α → Bool) (a : α) :=
