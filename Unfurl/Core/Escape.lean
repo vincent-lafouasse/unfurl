@@ -51,7 +51,7 @@ def tablesAgree : Bool :=
 
 #guard tablesAgree
 
-def find? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
+def bsearch? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
   let rec iter (lo hi : Nat) (h : hi ≤ table.size) : Option UInt8 :=
     if hlt : lo < hi then
       let mid := lo + (hi - lo) / 2
@@ -63,19 +63,19 @@ def find? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
     else none
   iter 0 table.size (Nat.le_refl _)
 
-#guard find? 'a'.toUInt8 letterByteTable == some 0x07
+#guard bsearch? 'a'.toUInt8 letterByteTable == some 0x07
 
-#guard find? 'f'.toUInt8 letterByteTable == some 0x0c
+#guard bsearch? 'f'.toUInt8 letterByteTable == some 0x0c
 
-#guard find? 67 letterByteTable == none
+#guard bsearch? 67 letterByteTable == none
 
 -- @[inline]
 public def byteOfLetter? (letter : UInt8) : Option UInt8 :=
-  find? letter letterByteTable
+  bsearch? letter letterByteTable
 
 -- @[inline]
 public def letterOfByte? (byte : UInt8) : Option UInt8 :=
-  find? byte byteLetterTable
+  bsearch? byte byteLetterTable
 
 -- @[inline]
 public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
