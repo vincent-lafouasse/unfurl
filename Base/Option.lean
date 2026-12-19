@@ -30,9 +30,13 @@ def Option.okOrElseLazy (opt : Option α) (err_thunk : Thunk ε) : Except ε α 
 def Option.okOrElse (opt : Option α) (err : ε) : Except ε α :=
   Option.okOrElseLazy opt err
 
-def Option.unwrapBoolOr (opt : Option Bool) (fallback : Bool) : Bool := sorry
+def Option.unwrapBoolOr (opt : Option Bool) (fallback : Bool) : Bool :=
+  match opt with
+  | .some b => b
+  | .none => fallback
 
-def Option.unwrapBoolOrLazy (opt : Option Bool) (fallback : Unit → Bool) : Bool := sorry
+def Option.unwrapBoolOrLazy (opt : Option Bool) (fallback : Unit → Bool) : Bool :=
+  Option.unwrapBoolOr  opt (fallback ())
 
 instance : HOr (Option Bool) Bool Bool where
   hOr := Option.unwrapBoolOr
