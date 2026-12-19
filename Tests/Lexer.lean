@@ -297,7 +297,6 @@ def cases : List Case :=
     ⟨"Escaped quote does not end string", "\"a\\\"b\" c", pure [str "a\\\"b", ident "c", .eof]⟩,
     ⟨"Escaped backslash before closing quote", "\"a\\\\\" b", pure [str "a\\\\", ident "b", .eof]⟩,
     ⟨"Escaped quote at end is unterminated", "\"a\\\"", .error (.unterminatedString 0)⟩,
-    ⟨"Backslash at end is unterminated", "\"a\\", .error (.unterminatedString 0)⟩,
     -- hex escapes, always two hex digits
     ⟨"Hex escape", "\"\\x41\"", pure [str "\\x41", .eof]⟩,
     ⟨"Hex escape lowercase", "\"\\xff\"", pure [str "\\xff", .eof]⟩,
@@ -309,7 +308,15 @@ def cases : List Case :=
     ⟨"Error hex escape bad first digit", "\"\\xg0\"", .error (.invalidEscape (slice "\\xg0"))⟩,
     ⟨"Error hex escape bad second digit", "\"\\x0g\"", .error (.invalidEscape (slice "\\x0g"))⟩,
     ⟨"Error hex escape space", "\"\\x 1\"", .error (.invalidEscape (slice "\\x 1"))⟩,
-    ⟨"Error hex escape one digit", "\"\\x1\"", .error (.invalidEscape (slice "\\x1\""))⟩,
+    -- escapes cut short by the closing quote, a newline, or eof
+    ⟨"Error hex escape one digit then quote", "\"\\x1\"", .error (.unterminatedEscape (slice "\\x1"))⟩,
+    ⟨"Error hex escape no digits then quote", "\"\\x\"", .error (.unterminatedEscape (slice "\\x"))⟩,
+    ⟨"Error hex escape one digit then newline", "\"\\x4\n\"", .error (.unterminatedEscape (slice "\\x4"))⟩,
+    ⟨"Error hex escape no digits then newline", "\"\\x\n\"", .error (.unterminatedEscape (slice "\\x"))⟩,
+    ⟨"Error backslash then newline", "\"\\\n\"", .error (.unterminatedEscape (slice "\\"))⟩,
+    ⟨"Error hex escape one digit then eof", "\"\\x4", .error (.unterminatedEscape (slice "\\x4"))⟩,
+    ⟨"Error hex escape no digits then eof", "\"\\x", .error (.unterminatedEscape (slice "\\x"))⟩,
+    ⟨"Error backslash then eof", "\"a\\", .error (.unterminatedEscape (slice "\\"))⟩,
     ⟨"Error uppercase X", "\"\\X41\"", .error (.invalidEscape (slice "\\X"))⟩,
     -- unknown escapes
     ⟨"Error unknown escape", "\"\\q\"", .error (.invalidEscape (slice "\\q"))⟩,
