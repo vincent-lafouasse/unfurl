@@ -11,13 +11,20 @@ public import Base.Thunk
 -- XXX unwrapBoolOrLazy Option Bool -> (fallback: Bool) -> Bool
 -- -- ie hOrElse
 
-def Option.guardPred (p : α → Bool) (b : β) : Option β := sorry
+def Option.guardCondLazy (cond : Bool) (body : Thunk β) : Option β :=
+  if cond then
+    .some body.get
+  else
+    .none
 
-def Option.guardPredLazy (p : α → Bool) (body : Thunk β) : Option β := sorry
+def Option.guardCond (cond : Bool) (b : β) : Option β :=
+  Option.guardCondLazy cond b
 
-def Option.guardCond (cond : Bool) (b : β) : Option β := sorry
+def Option.guardPredLazy (a : α) (p : α → Bool) (body : Thunk β) : Option β :=
+  Option.guardCondLazy (p a) body
 
-def Option.guardCondLazy (cond : Bool) (body : Thunk β) : Option β := sorry
+def Option.guardPred (a : α) (p : α → Bool) (b : β) : Option β :=
+  Option.guardPredLazy a p b
 
 def Option.okOrElse (opt : Option α) (err : ε) : Except ε α := sorry
 
