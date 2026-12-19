@@ -157,6 +157,8 @@ def cases : List Case :=
     ⟨"Integer zero", "0", pure (.integer 0)⟩,
     ⟨"Integer negative", "-42", pure (.integer (-42))⟩,
     ⟨"Integer negative leading whitespace", "  \t\n -42", pure (.integer (-42))⟩,
+    ⟨"Integer reject 00", "00", .error (.malformedAtom (slice "00"))⟩,
+    ⟨"Integer reject -0", "-0", .error (.malformedAtom (slice "-0"))⟩,
     ⟨"Eof empty input", "", pure .eof⟩,
     ⟨"Eof whitespace only", "  \t\n ", pure .eof⟩,
     ⟨"Error NUL", "\x00", .error (.unrecognizedChar '\x00')⟩,
