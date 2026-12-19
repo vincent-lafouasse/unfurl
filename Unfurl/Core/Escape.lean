@@ -52,12 +52,11 @@ def tablesAgree : Bool :=
 #guard tablesAgree
 
 def find? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
-  let get (i : Nat) (h : i < table.size) : UInt8 := table[i].fst
   let rec iter (lo hi : Nat) (h : hi ≤ table.size) : Option UInt8 :=
     if hlt : lo < hi then
       let mid := lo + (hi - lo) / 2
       have hm : mid < table.size := by omega
-      match compare (get mid hm) key with
+      match compare table[mid].fst key with
       | .lt => iter (mid + 1) hi h
       | .gt => iter lo mid (by omega)
       | .eq => some table[mid].snd
