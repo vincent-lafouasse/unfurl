@@ -27,7 +27,7 @@ public partial def skip (l : Cursor) (n : Nat) : Cursor :=
 public def take (l : Cursor) (n : Nat) : ByteSlice × Cursor :=
   (l.source.slice (l.index) (l.index + n), l.skip n)
 
-public def get? : Option UInt8 :=
+public def front? : Option UInt8 :=
   l.source.get? l.index
 
 public def lookingAtString (l : Cursor) (s : String.Slice) : Bool :=
@@ -37,7 +37,7 @@ public def peekingAtString (l : Cursor) (s : String.Slice) : Bool :=
   l.advance.lookingAtString s
 
 public def any (l : Cursor) (pred : UInt8 → Bool) : Bool :=
-  l.get?.filter pred |>.isSome
+  l.front?.filter pred |>.isSome
 
 public def lookingAtChar (l : Cursor) (c : Char) : Bool :=
   l.any (· == c)
@@ -46,7 +46,7 @@ public def peekingAtChar (l : Cursor) (c : Char) : Bool :=
   l.advance.lookingAtChar c
 
 public def peek? : Option UInt8 :=
-  l.advance.get?
+  l.advance.front?
 
 public partial def advanceWhile (l : Cursor) (pred : Cursor → Bool) :=
   if not l.atEnd && pred l then l.advance.advanceWhile pred else l

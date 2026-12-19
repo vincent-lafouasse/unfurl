@@ -83,7 +83,7 @@ def parseString (l : Cursor) : Except Error (Token × Cursor) := do
 
 def nextToken (l : Cursor) : Except Error (Token × Cursor) := do
   let l := skipTrivia l
-  let some c := l.get? | return (.eof, l)
+  let some c := l.front? | return (.eof, l)
   let asChar : Char := c
   match asChar with
   | '(' => pure (.leftParen, l.advance)

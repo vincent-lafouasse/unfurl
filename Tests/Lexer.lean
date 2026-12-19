@@ -44,24 +44,24 @@ def tests : Array (String × Bool) :=
     ("not atEnd at start", not cursor.atEnd),
     ("not atEnd at last byte", not cursor.advance.advance.atEnd),
     ("atEnd past last byte", cursor.advance.advance.advance.atEnd),
-    -- get?
-    ("get? first byte", cursor.get? == .some 'a'.toUInt8),
-    ("get? second byte", cursor.advance.get? == .some 'b'.toUInt8),
-    ("get? last byte", cursor.advance.advance.get? == .some 'c'.toUInt8),
-    ("get? at eof", cursor.advance.advance.advance.get? == .none),
-    ("get? on empty", emptyCursor.get? == .none),
+    -- front?
+    ("front? first byte", cursor.front? == .some 'a'.toUInt8),
+    ("front? second byte", cursor.advance.front? == .some 'b'.toUInt8),
+    ("front? last byte", cursor.advance.advance.front? == .some 'c'.toUInt8),
+    ("front? at eof", cursor.advance.advance.advance.front? == .none),
+    ("front? on empty", emptyCursor.front? == .none),
     -- peek?
     ("peek? from first byte", cursor.peek? == .some 'b'.toUInt8),
     ("peek? from second byte", cursor.advance.peek? == .some 'c'.toUInt8),
     ("peek? from last byte", cursor.advance.advance.peek? == .none),
     ("peek? on empty", emptyCursor.peek? == .none),
     ("peek? at eof", cursor.advance.advance.advance.peek? == .none),
-    -- peek? is advance then get?
-    ("peek? is advance get? at first byte", cursor.peek? == cursor.advance.get?),
-    ("peek? is advance get? at second byte", cursor.advance.peek? == cursor.advance.advance.get?),
-    ("peek? is advance get? at last byte",
-      cursor.advance.advance.peek? == cursor.advance.advance.advance.get?),
-    ("peek? is advance get? on empty", emptyCursor.peek? == emptyCursor.advance.get?),
+    -- peek? is advance then front?
+    ("peek? is advance front? at first byte", cursor.peek? == cursor.advance.front?),
+    ("peek? is advance front? at second byte", cursor.advance.peek? == cursor.advance.advance.front?),
+    ("peek? is advance front? at last byte",
+      cursor.advance.advance.peek? == cursor.advance.advance.advance.front?),
+    ("peek? is advance front? on empty", emptyCursor.peek? == emptyCursor.advance.front?),
     -- advance stops at eof
     ("advance on empty", emptyCursor.advance == emptyCursor),
     ("advance at eof", cursor.advance.advance.advance.advance == cursor.advance.advance.advance),
@@ -90,7 +90,7 @@ def tests : Array (String × Bool) :=
     ("take past end after advance", (cursor.advance.take 5).1 == bc),
     ("take on empty", (emptyCursor.take 2).1 == emptySlice),
     -- slice not starting at 0
-    ("offset get?", offsetCursor.get? == .some 'a'.toUInt8),
+    ("offset front?", offsetCursor.front? == .some 'a'.toUInt8),
     ("offset peek?", offsetCursor.peek? == .some 'b'.toUInt8),
     ("offset take all", (offsetCursor.take 3).1 == abc),
     ("offset take after advance", (offsetCursor.advance.take 2).1 == bc),
