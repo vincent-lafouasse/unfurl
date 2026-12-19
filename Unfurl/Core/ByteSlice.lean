@@ -26,9 +26,7 @@ public def front? (s : ByteSlice) :=
   s[0]?
 
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
-  match s.front? with
-  | none => init
-  | some b => foldl f (f init b) s.popFront
+  (s.front?.map λ b => foldl f (f init b) s.popFront) |>.getD init
 
 public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   s.front?.any λ b => pred b || s.popFront.any pred
