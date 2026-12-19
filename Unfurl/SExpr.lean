@@ -53,7 +53,7 @@ def isGatherByte : UInt8 → Bool :=
 def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := l.advanceWhileByte isGatherByte
   let len := pastEnd.index - l.index
-  (len != 0).thenSome (l.take len)
+  (len != 0).then λ () => l.take len
 
 @[inline]
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
@@ -79,7 +79,7 @@ partial def skipTrivia (l : Cursor) : Cursor :=
 
 def parseString (l : Cursor) : Except Error (Token × Cursor) :=
   let endCursor := l.advance.advanceWhileByte (· != '"')
-  (not endCursor.atEnd).okOr (.unterminatedString l.index)
+  (!endCursor.atEnd).okOr (.unterminatedString l.index)
     <&> λ () =>
       let l := l.advance
       let (lexeme, _) := l.take (endCursor.index - l.index)
