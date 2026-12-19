@@ -28,7 +28,7 @@ public def take (l : Cursor) (n : Nat) : ByteSlice × Cursor :=
   (l.source.slice (l.index) (l.index + n), l.skip n)
 
 public def front? : Option UInt8 :=
-  l.source.get? l.index
+  l.source[l.index]?
 
 public def lookingAtString (l : Cursor) (s : String.Slice) : Bool :=
   (l.source.slice l.index).startsWith s

@@ -19,10 +19,10 @@ public def popFront (s : ByteSlice) :=
 
 -- XXX Option.guardLazy; ByteSlice.getElem
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
-  if i >= s.size then none else s.get! i
+  if i >= s.size then none else s[i]!
 
 public def front? (s : ByteSlice) :=
-  s.get? 0
+  s[0]?
 
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   match s.front? with
