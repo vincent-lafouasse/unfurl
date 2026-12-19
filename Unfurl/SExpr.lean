@@ -119,6 +119,16 @@ def isValidInt (s : ByteSlice) : Bool :=
   | .some '-' => isValidNat (s.slice 1)
   | .some _ => isValidNat s
 
+-- ideally i would pass a proof that it's valid but error path should be
+-- unreachable so it's fine
+def parseNat (s : ByteSlice) : Nat :=
+  let fromAscii (c : UInt8) : Nat := (c - '0'.toUInt8).toNat
+  ByteSlice.foldl (λ acc byte => 10 * acc + fromAscii byte) 0 s
+
+def parseInt (s : ByteSlice) : Int :=
+  let (sign, s) := if s.front? == some '-'.toUInt8 then (-1, s.slice 1) else (1, s)
+  sign * parseNat s
+
 def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
   match gatherAtom l with
   | .none => throw (.unrecognizedChar start)
