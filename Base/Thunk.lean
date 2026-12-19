@@ -1,1 +1,4 @@
--- XXX Coe (Unit -> α) Thunk α
+module
+
+instance {α : Type} : Coe (Unit → α) (Thunk α) where
+  coe := Thunk.mk
