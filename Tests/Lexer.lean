@@ -12,20 +12,20 @@ namespace Basic
 open SExpr
 
 def abc : ByteSlice :=
-  ByteArray.mk #[97, 98, 99] |>.toByteSlice
+  ByteArray.mk #['a'.toUInt8, 'b'.toUInt8, 'c'.toUInt8] |>.toByteSlice
 
 def bc : ByteSlice :=
-  ByteArray.mk #[98, 99] |>.toByteSlice
+  ByteArray.mk #['b'.toUInt8, 'c'.toUInt8] |>.toByteSlice
 
 def ab : ByteSlice :=
-  ByteArray.mk #[97, 98] |>.toByteSlice
+  ByteArray.mk #['a'.toUInt8, 'b'.toUInt8] |>.toByteSlice
 
 def emptySlice : ByteSlice :=
   ByteArray.empty.toByteSlice
 
 -- "xabc" sliced to "abc": the slice does not start at 0 in its array
 def offsetAbc : ByteSlice :=
-  ByteArray.mk #[120, 97, 98, 99] |>.toByteSlice 1
+  ByteArray.mk #['x'.toUInt8, 'a'.toUInt8, 'b'.toUInt8, 'c'.toUInt8] |>.toByteSlice 1
 
 def lexer : Lexer :=
   Lexer.new abc
@@ -44,14 +44,14 @@ def tests : Array Bool :=
     not lexer.advance.advance.eof,
     lexer.advance.advance.advance.eof,
     -- get?
-    lexer.get? == .some 97,
-    lexer.advance.get? == .some 98,
-    lexer.advance.advance.get? == .some 99,
+    lexer.get? == .some 'a'.toUInt8,
+    lexer.advance.get? == .some 'b'.toUInt8,
+    lexer.advance.advance.get? == .some 'c'.toUInt8,
     lexer.advance.advance.advance.get? == .none,
     emptyLexer.get? == .none,
     -- peek?
-    lexer.peek? == .some 98,
-    lexer.advance.peek? == .some 99,
+    lexer.peek? == .some 'b'.toUInt8,
+    lexer.advance.peek? == .some 'c'.toUInt8,
     lexer.advance.advance.peek? == .none,
     emptyLexer.peek? == .none,
     -- peek? does not move
@@ -61,8 +61,8 @@ def tests : Array Bool :=
     lexer.advance.advance.advance.advance == lexer.advance.advance.advance,
     -- advanceWhile
     lexer.advanceWhile (λ _ => false) == lexer,
-    lexer.advanceWhile (· == 97) == lexer.advance,
-    lexer.advanceWhile (· != 99) == lexer.advance.advance,
+    lexer.advanceWhile (· == 'a'.toUInt8) == lexer.advance,
+    lexer.advanceWhile (· != 'c'.toUInt8) == lexer.advance.advance,
     lexer.advanceWhile (λ _ => true) == lexer.advance.advance.advance,
     emptyLexer.advanceWhile (λ _ => true) == emptyLexer,
     -- skip
@@ -84,8 +84,8 @@ def tests : Array Bool :=
     (lexer.advance.take 5).2 == bc,
     (emptyLexer.take 2).2 == emptySlice,
     -- slice not starting at 0
-    offsetLexer.get? == .some 97,
-    offsetLexer.peek? == .some 98,
+    offsetLexer.get? == .some 'a'.toUInt8,
+    offsetLexer.peek? == .some 'b'.toUInt8,
     (offsetLexer.take 3).2 == abc,
     (offsetLexer.advance.take 2).2 == bc,
     (offsetLexer.skip 3).eof,

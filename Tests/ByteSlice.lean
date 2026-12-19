@@ -15,7 +15,7 @@ def emptySlice : ByteSlice :=
   ByteArray.empty.toByteSlice
 
 def printableSlice : ByteSlice :=
-  ByteArray.mk #[97, 98, 99] |>.toByteSlice
+  ByteArray.mk #['a'.toUInt8, 'b'.toUInt8, 'c'.toUInt8] |>.toByteSlice
 
 def asString (s : ByteSlice) : String :=
   ToString.toString s

@@ -2,6 +2,9 @@ module
 
 public import Std.Data.ByteSlice
 
+def ByteArray.ofString (str : String) : Option ByteArray :=
+  sorry
+
 namespace ByteSlice
 
 public def isEmpty (s : ByteSlice) : Bool :=
