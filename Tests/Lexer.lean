@@ -79,21 +79,21 @@ def tests : Array (String × Bool) :=
     ("skip past end", cursor.skip 5 == cursor.skip 3),
     ("skip on empty", emptyCursor.skip 2 == emptyCursor),
     -- take
-    ("take 0 slice", (cursor.take 0).2 == emptySlice),
-    ("take 0 cursor", (cursor.take 0).1 == cursor),
-    ("take 2 slice", (cursor.take 2).2 == ab),
-    ("take 2 cursor", (cursor.take 2).1 == cursor.skip 2),
-    ("take 2 after advance", (cursor.advance.take 2).2 == bc),
-    ("take all slice", (cursor.take 3).2 == abc),
-    ("take past end slice", (cursor.take 5).2 == abc),
-    ("take past end cursor", (cursor.take 5).1 == cursor.skip 3),
-    ("take past end after advance", (cursor.advance.take 5).2 == bc),
-    ("take on empty", (emptyCursor.take 2).2 == emptySlice),
+    ("take 0 slice", (cursor.take 0).1 == emptySlice),
+    ("take 0 cursor", (cursor.take 0).2 == cursor),
+    ("take 2 slice", (cursor.take 2).1 == ab),
+    ("take 2 cursor", (cursor.take 2).2 == cursor.skip 2),
+    ("take 2 after advance", (cursor.advance.take 2).1 == bc),
+    ("take all slice", (cursor.take 3).1 == abc),
+    ("take past end slice", (cursor.take 5).1 == abc),
+    ("take past end cursor", (cursor.take 5).2 == cursor.skip 3),
+    ("take past end after advance", (cursor.advance.take 5).1 == bc),
+    ("take on empty", (emptyCursor.take 2).1 == emptySlice),
     -- slice not starting at 0
     ("offset get?", offsetCursor.get? == .some 'a'.toUInt8),
     ("offset peek?", offsetCursor.peek? == .some 'b'.toUInt8),
-    ("offset take all", (offsetCursor.take 3).2 == abc),
-    ("offset take after advance", (offsetCursor.advance.take 2).2 == bc),
+    ("offset take all", (offsetCursor.take 3).1 == abc),
+    ("offset take after advance", (offsetCursor.advance.take 2).1 == bc),
     ("offset skip all", (offsetCursor.skip 3).atEnd),
   ]
 
@@ -123,7 +123,7 @@ def formatFailure (case : Case) (actual : Output) : String :=
     s!"was\n\t{actual}\n"
 
 def run (input : Input) : Output :=
-  Cursor.new input.toUTF8 |> nextToken |> Except.map Prod.snd
+  Cursor.new input.toUTF8 |> nextToken |> Except.map Prod.fst
 
 def slice (s : String) : ByteSlice :=
   (ByteArray.ofString s).get!
@@ -212,7 +212,7 @@ abbrev Case :=
   TestSuite.Case Input Output
 
 partial def tokenize (l : Cursor) (acc : Array Token) : Except Error (List Token) := do
-  let (l, tok) ← nextToken l
+  let (tok, l) ← nextToken l
   let acc := acc.push tok
   if tok == .eof then pure acc.toList else tokenize l acc
 

@@ -21,8 +21,8 @@ public def advance : Cursor := if l.atEnd then l else { l with index := l.index 
 public partial def skip (l : Cursor) (n : Nat) : Cursor :=
   if n == 0 then l else l.advance.skip (n - 1)
 
-public def take (l : Cursor) (n : Nat) : Cursor × ByteSlice :=
-  (l.skip n, l.source.slice (l.index) (l.index + n))
+public def take (l : Cursor) (n : Nat) : ByteSlice × Cursor :=
+  (l.source.slice (l.index) (l.index + n), l.skip n)
 
 public def get? : Option UInt8 := l.source.get? l.index
 

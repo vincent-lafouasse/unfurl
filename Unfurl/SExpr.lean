@@ -45,7 +45,7 @@ namespace Atom
 def isGatherByte : UInt8 → Bool :=
   Combinator.either UInt8.isAlphanum (byteInString "\"_-")
 
-def gatherAtom (l : Cursor) : Option (Cursor × ByteSlice) :=
+def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := l.advanceWhileByte isGatherByte
   let len := pastEnd.index - l.index
   if len == 0 then none else l.take len
@@ -56,12 +56,12 @@ def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
   else
     if CIdentifier.isValid lexeme then some (.identifier lexeme) else none
 
-def parse (l : Cursor) (start : UInt8) : Except Error (Cursor × Token) :=
+def parse (l : Cursor) (start : UInt8) : Except Error (Token × Cursor) :=
   match gatherAtom l with
   | none => throw (.unrecognizedChar start)
-  | some (pastEnd, lexeme) =>
+  | some (lexeme, pastEnd) =>
     match toToken? start lexeme with
-    | some token => pure (pastEnd, token)
+    | some token => pure (token, pastEnd)
     | none => throw (.malformedAtom lexeme)
 
 end Atom
@@ -71,20 +71,20 @@ partial def skipTrivia (l : Cursor) : Cursor :=
   let l := l.skipWhitespace
   if l.lookingAtChar ';' then skipTrivia l else l
 
-def parseString (l : Cursor) : Except Error (Cursor × Token) := do
+def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   let endCursor := l.advance.advanceWhileByte (· != '"')
   if endCursor.atEnd then throw (.unterminatedString l.index) else
     let l := l.advance
-    let (_, lexeme) := l.take (endCursor.index - l.index)
-    pure (endCursor.advance, .string lexeme)
+    let (lexeme, _) := l.take (endCursor.index - l.index)
+    pure (.string lexeme, endCursor.advance)
 
-def nextToken (l : Cursor) : Except Error (Cursor × Token) := do
+def nextToken (l : Cursor) : Except Error (Token × Cursor) := do
   let l := skipTrivia l
-  let some c := l.get? | return (l, .eof)
+  let some c := l.get? | return (.eof, l)
   let asChar : Char := c
   match asChar with
-  | '(' => pure (l.advance, .leftParen)
-  | ')' => pure (l.advance, .rightParen)
+  | '(' => pure (.leftParen, l.advance)
+  | ')' => pure (.rightParen, l.advance)
   | '"' => parseString l
   | _ => Atom.parse l c
 
