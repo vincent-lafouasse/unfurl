@@ -197,3 +197,110 @@ def suite : TestSuite :=
   ⟨checker, cases⟩
 
 end LexerTest
+
+namespace LexerTest.Tokenize
+
+open SExpr
+
+abbrev Input :=
+  String
+
+abbrev Output :=
+  Except LexError (List Token)
+
+abbrev Case :=
+  TestSuite.Case Input Output
+
+partial def tokenize (l : Lexer) (acc : Array Token) : Except LexError (List Token) := do
+  let (l, tok) ← l.nextToken
+  let acc := acc.push tok
+  if tok == .eof then pure acc.toList else tokenize l acc
+
+def run (input : Input) : Output :=
+  tokenize (Lexer.new input.toUTF8.toByteSlice) #[]
+
+def report (case : Case) (actual : Output) : String :=
+  s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
+    s!"was\n\t{actual}\n"
+
+abbrev Checker :=
+  TestSuite.Checker Input Output
+
+def checker : Checker :=
+  ⟨run, report⟩
+
+def ident (s : String) : Token :=
+  .identifier (slice s)
+
+def str (s : String) : Token :=
+  .string (slice s)
+
+def cases : List Case :=
+  [
+    -- structure
+    ⟨"Empty", "", pure [.eof]⟩,
+    ⟨"Whitespace only", " \t\r\n ", pure [.eof]⟩,
+    ⟨"Parens", "()", pure [.lParen, .rParen, .eof]⟩,
+    ⟨"Nested parens", "((()))", pure [.lParen, .lParen, .lParen, .rParen, .rParen, .rParen, .eof]⟩,
+    ⟨"List of identifiers", "(a b c)", pure [.lParen, ident "a", ident "b", ident "c", .rParen, .eof]⟩,
+    ⟨"Nested lists", "((a) (b c))",
+      pure [.lParen, .lParen, ident "a", .rParen, .lParen, ident "b", ident "c", .rParen, .rParen, .eof]⟩,
+    ⟨"Mixed atoms", "(foo 123 -4 \"bar\")",
+      pure [.lParen, ident "foo", .integer 123, .integer (-4), str "bar", .rParen, .eof]⟩,
+    ⟨"No whitespace around parens", "(a)(b)",
+      pure [.lParen, ident "a", .rParen, .lParen, ident "b", .rParen, .eof]⟩,
+    ⟨"Parens around integer", "(-5)", pure [.lParen, .integer (-5), .rParen, .eof]⟩,
+    ⟨"Parens around string", "(\"x\")", pure [.lParen, str "x", .rParen, .eof]⟩,
+    ⟨"Parens around empty string", "(\"\")", pure [.lParen, str "", .rParen, .eof]⟩,
+    ⟨"Mixed whitespace between tokens", "a\t\r\nb", pure [ident "a", ident "b", .eof]⟩,
+    ⟨"Trailing whitespace", "a  \n", pure [ident "a", .eof]⟩,
+    -- identifiers and integers
+    ⟨"Identifier with underscores", "_a_b", pure [ident "_a_b", .eof]⟩,
+    ⟨"Integers in list", "(0 -1 10 -10)",
+      pure [.lParen, .integer 0, .integer (-1), .integer 10, .integer (-10), .rParen, .eof]⟩,
+    ⟨"Large integer", "123456789012345678901234567890",
+      pure [.integer 123456789012345678901234567890, .eof]⟩,
+    -- comments
+    ⟨"Comment between tokens", "(a ; c\n b)", pure [.lParen, ident "a", ident "b", .rParen, .eof]⟩,
+    ⟨"Comment at end without newline", "a ; c", pure [ident "a", .eof]⟩,
+    ⟨"Comment directly after identifier", "abc;c\ndef", pure [ident "abc", ident "def", .eof]⟩,
+    ⟨"Comment directly after integer", "12;c\n34", pure [.integer 12, .integer 34, .eof]⟩,
+    ⟨"Comment directly after paren", "(;c\n)", pure [.lParen, .rParen, .eof]⟩,
+    ⟨"Comment directly after string", "\"a\";c", pure [str "a", .eof]⟩,
+    ⟨"Consecutive comments", "; a\n;b\n;c\nx", pure [ident "x", .eof]⟩,
+    ⟨"Comment containing quote", "; \"\nx", pure [ident "x", .eof]⟩,
+    ⟨"Comment containing parens", "; (\nx)", pure [ident "x", .rParen, .eof]⟩,
+    -- strings
+    ⟨"Consecutive strings", "\"a\" \"b\"", pure [str "a", str "b", .eof]⟩,
+    ⟨"Semicolon inside string", "\"a;b\" c", pure [str "a;b", ident "c", .eof]⟩,
+    ⟨"Parens inside string", "\"(a)\"", pure [str "(a)", .eof]⟩,
+    ⟨"Tab inside string", "\"a\tb\"", pure [str "a\tb", .eof]⟩,
+    -- unterminated strings, positioned at the opening quote
+    ⟨"Unterminated lone quote", "\"", .error (.unterminatedString 0)⟩,
+    ⟨"Unterminated with content", "\"abc", .error (.unterminatedString 0)⟩,
+    ⟨"Unterminated after tokens", "(foo \"abc", .error (.unterminatedString 5)⟩,
+    ⟨"Unterminated after complete string", "\"a\" \"b", .error (.unterminatedString 4)⟩,
+    ⟨"Unterminated swallows closing paren", "(\"a)", .error (.unterminatedString 1)⟩,
+    ⟨"Unterminated after comment", "; c\n\"a", .error (.unterminatedString 4)⟩,
+    -- atoms adjoined to strings
+    ⟨"Error identifier then string in list", "(a b\"c\")", .error (.malformedAtom (slice "b\"c\""))⟩,
+    ⟨"Error integer then string", "1\"a\"", .error (.malformedAtom (slice "1\"a\""))⟩,
+    ⟨"Error string then identifier", "\"abc\"def", .error (.malformedAtom (slice "\"abc\"def"))⟩,
+    ⟨"Error string then integer", "\"a\"1", .error (.malformedAtom (slice "\"a\"1"))⟩,
+    ⟨"Error string then string", "\"a\"\"b\"", .error (.malformedAtom (slice "\"a\"\"b\""))⟩,
+    -- errors after valid tokens
+    ⟨"Error hash in list", "(a #)", .error (.unrecognizedChar '#')⟩,
+    ⟨"Dot after identifier fails on next token", "foo.bar", .error (.unrecognizedChar '.')⟩,
+    ⟨"Error leading zero in list", "(1 007)", .error (.malformedAtom (slice "007"))⟩,
+    ⟨"Error -0 in list", "(x -0)", .error (.malformedAtom (slice "-0"))⟩,
+    ⟨"Error control char after identifier", "a\x01", .error (.unrecognizedChar '\x01')⟩,
+    ⟨"First error wins", "# @", .error (.unrecognizedChar '#')⟩,
+  ]
+
+abbrev TestSuite :=
+  TestSuite.TestSuite Input Output
+
+def suite : TestSuite :=
+  ⟨checker, cases⟩
+
+end LexerTest.Tokenize
