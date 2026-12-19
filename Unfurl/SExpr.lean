@@ -39,7 +39,7 @@ def peekingAtC (l : Lexer) (c : Char) : Bool :=
 def peek? : Option UInt8 := l.advance.get?
 
 partial def advanceWhile (l : Lexer) (pred : Lexer → Bool) :=
-  if pred l then l.advance.advanceWhile pred else l
+  if not l.eof && pred l then l.advance.advanceWhile pred else l
 
 def advanceWhile' (l : Lexer) (pred : UInt8 → Bool) :=
   l.advanceWhile (λ l => l.get?.filter pred |>.isSome)
