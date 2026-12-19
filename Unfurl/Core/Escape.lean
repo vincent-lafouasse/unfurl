@@ -69,11 +69,11 @@ def bsearch? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
 
 #guard bsearch? 67 letterByteTable == none
 
--- @[inline]
+@[inline]
 public def byteOfLetter? (letter : UInt8) : Option UInt8 :=
   bsearch? letter letterByteTable
 
--- @[inline]
+@[inline]
 public def letterOfByte? (byte : UInt8) : Option UInt8 :=
   bsearch? byte byteLetterTable
 
