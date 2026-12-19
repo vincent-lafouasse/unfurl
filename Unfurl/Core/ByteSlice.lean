@@ -2,8 +2,8 @@ module
 
 public import Std.Data.ByteSlice
 
-def ByteArray.ofString (str : String) : Option ByteArray :=
-  sorry
+public def ByteArray.ofString (str : String) : Option ByteArray :=
+  if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none
 
 namespace ByteSlice
 

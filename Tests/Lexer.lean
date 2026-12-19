@@ -1,6 +1,7 @@
 module
 
 import all Unfurl.SExpr
+import Unfurl.Core.ByteSlice
 
 public import Tests.Infra.Instances
 public import Tests.Infra.TestSuite
@@ -12,20 +13,20 @@ namespace Basic
 open SExpr
 
 def abc : ByteSlice :=
-  ByteArray.mk #['a'.toUInt8, 'b'.toUInt8, 'c'.toUInt8] |>.toByteSlice
+  (ByteArray.ofString "abc").get! |>.toByteSlice
 
 def bc : ByteSlice :=
-  ByteArray.mk #['b'.toUInt8, 'c'.toUInt8] |>.toByteSlice
+  (ByteArray.ofString "bc").get! |>.toByteSlice
 
 def ab : ByteSlice :=
-  ByteArray.mk #['a'.toUInt8, 'b'.toUInt8] |>.toByteSlice
+  (ByteArray.ofString "ab").get! |>.toByteSlice
 
 def emptySlice : ByteSlice :=
   ByteArray.empty.toByteSlice
 
 -- "xabc" sliced to "abc": the slice does not start at 0 in its array
 def offsetAbc : ByteSlice :=
-  ByteArray.mk #['x'.toUInt8, 'a'.toUInt8, 'b'.toUInt8, 'c'.toUInt8] |>.toByteSlice 1
+  (ByteArray.ofString "xabc").get! |>.toByteSlice 1
 
 def lexer : Lexer :=
   Lexer.new abc
