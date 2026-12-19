@@ -20,14 +20,17 @@ public def isValidInt (s : ByteSlice) : Bool :=
 
 -- ideally i would pass a proof that it's valid but error path should be
 -- unreachable so it's fine
+@[inline]
 public def parseNat (s : ByteSlice) : Nat :=
   let fromAscii (c : UInt8) : Nat := (c - '0'.toUInt8).toNat
   ByteSlice.foldl (λ acc byte => 10 * acc + fromAscii byte) 0 s
 
+@[inline]
 public def parseInt (s : ByteSlice) : Int :=
   let (sign, s) := if s.startsWith "-" then (-1, s.popFront) else (1, s)
   sign * parseNat s
 
+@[inline]
 public def isIntStartByte :=
   Combinator.either UInt8.isDigit (· == '-')
 

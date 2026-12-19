@@ -43,14 +43,17 @@ instance : ToString Error where
 
 namespace Atom
 
+@[inline]
 def isGatherByte : UInt8 → Bool :=
   Combinator.either UInt8.isAlphanum (byteInString "\"_-")
 
+@[inline]
 def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := l.advanceWhileByte isGatherByte
   let len := pastEnd.index - l.index
   if len == 0 then none else l.take len -- XXX guard
 
+@[inline]
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
   if Decimal.isIntStartByte start then -- XXX guard
     if Decimal.isValidInt lexeme then some (.integer (Decimal.parseInt lexeme)) else none

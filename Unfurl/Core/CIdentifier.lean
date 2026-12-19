@@ -7,9 +7,11 @@ import Base.Combinator
 
 namespace CIdentifier
 
+@[inline]
 public def isStartByte :=
   Combinator.either UInt8.isAlpha (· == '_')
 
+@[inline]
 public def isBodyByte :=
   Combinator.either isStartByte UInt8.isDigit
 

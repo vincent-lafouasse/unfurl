@@ -2,7 +2,7 @@ module
 
 public import Std.Data.ByteSlice
 
-import Base.Combinator
+public import Base.Combinator
 import Base.Bool
 import Base.String
 
@@ -10,18 +10,23 @@ public import Unfurl.Core.Ascii
 
 namespace ByteSlice
 
+@[inline]
 public def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
+@[inline]
 public def pop (s : ByteSlice) :=
   ByteSlice.slice s 0 (s.size - 1)
 
+@[inline]
 public def popFront (s : ByteSlice) :=
   ByteSlice.slice s 1
 
+@[inline]
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
   Bool.then (i < s.size) λ () => s[i]!
 
+@[inline]
 public def front? (s : ByteSlice) :=
   s[0]?
 
@@ -31,6 +36,7 @@ public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s 
 public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   s.front?.any λ b => pred b || s.popFront.any pred
 
+@[inline]
 public def all (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   not <| s.any (Combinator.not pred)
 
@@ -48,11 +54,13 @@ private partial def coTraverse (s : ByteSlice) (str : String.Slice) : Option Tra
     then s.popFront.coTraverse str.popFront
     else some ⟨some s, some str⟩
 
+@[inline]
 public def startsWith (s : ByteSlice) (str : String.Slice) : Bool :=
   match s.coTraverse str with
   | some ⟨some _, none⟩ | none => true
   | _ => false
 
+@[inline]
 public def isString (s : ByteSlice) (str : String.Slice) : Bool :=
   s.coTraverse str |>.isNone
 
@@ -64,6 +72,7 @@ public instance : Coe ByteArray ByteSlice where
 
 end ByteSlice
 
+@[inline]
 public def ByteArray.contains (a : ByteArray) (b : UInt8) : Bool :=
   a.toByteSlice.any (· == b)
 
