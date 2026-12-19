@@ -15,7 +15,7 @@ def front? (s : ByteSlice) := s.get? 0
 partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   match s.front? with
   | .none => init
-  | .some b => foldl f (f init b) (slice s 1)
+  | .some b => foldl f (f init b) (s.slice 1)
 
 instance : ToString ByteSlice where
   toString s := foldl (λ acc byte => acc.push (Char.ofUInt8 byte)) "" s
