@@ -15,7 +15,7 @@ def emptySlice : ByteSlice :=
   ByteArray.empty
 
 def printableSlice : ByteSlice :=
-  (ByteArray.ofString "abc").get!
+  Option.get! (ByteArray.ofString "abc")
 
 def asString (s : ByteSlice) : String :=
   ToString.toString s
