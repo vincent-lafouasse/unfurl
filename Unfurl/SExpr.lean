@@ -1,7 +1,6 @@
 module
 
-import Unfurl.Core.ByteSlice
-import Unfurl.Core.Ascii
+import Unfurl.Core
 
 namespace SExpr
 
@@ -66,6 +65,13 @@ instance : ToString LexError where
     match err with
     | .unrecognizedChar c => s!"UnrecognizedChar({c})"
     | .malformedAtom lexeme => s!"MalformedAtom({lexeme})"
+
+namespace Atom
+
+def charInGatherSet (c : UInt8) : Bool :=
+  sorry
+
+end Atom
 
 def atomC? (c : Char) : Bool :=
   match c with
