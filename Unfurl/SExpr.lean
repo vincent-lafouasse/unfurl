@@ -19,6 +19,12 @@ def eof : Bool := l.index >= l.source.size
 
 def advance : Lexer := if l.eof then l else { l with index := l.index + 1 }
 
+partial def skip (l : Lexer) (n : Nat) : Lexer :=
+  if n == 0 then l else l.advance.skip (n - 1)
+
+def take (l : Lexer) (n : Nat) : Lexer × ByteSlice :=
+  (l.skip n, l.source.slice (l.index) (l.index + n))
+
 def get? : Option UInt8 := l.source.get? l.index
 
 partial def lookingAtString (l : Lexer) (s : String.Slice) : Bool :=
@@ -43,12 +49,6 @@ partial def advanceWhile (l : Lexer) (pred : Lexer → Bool) :=
 
 def advanceWhile' (l : Lexer) (pred : UInt8 → Bool) :=
   l.advanceWhile (λ l => l.get?.filter pred |>.isSome)
-
-partial def skip (l : Lexer) (n : Nat) : Lexer :=
-  if n == 0 then l else l.advance.skip (n - 1)
-
-def take (l : Lexer) (n : Nat) : Lexer × ByteSlice :=
-  (l.skip n, l.source.slice (l.index) (l.index + n))
 
 end Lexer
 
