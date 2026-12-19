@@ -22,7 +22,7 @@ root = "Tests.Main"
 
 [[lean_lib]]
 name = "unfurl-tests"
-globs = ["Tests.*"]
+globs = ["Tests.+"]
 
 [[require]]
 name = "lean-fmt"
