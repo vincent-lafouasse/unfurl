@@ -1,6 +1,28 @@
 module
 
+import Std.Data.ByteSlice
+
 namespace SExpr
+
+structure Lexer where
+  source : ByteSlice
+  index : Nat
+
+namespace Lexer
+
+def new (source : ByteSlice) : Lexer := { source, index := 0 }
+
+variable (l : Lexer)
+
+def eof : Bool := l.index >= l.source.size
+
+def advance : Lexer := if l.eof then l else { l with index := l.index + 1 }
+
+def get? : Option UInt8 := if l.eof then none else l.source.get! l.index
+
+def peek? : Option UInt8 := l.advance.get?
+
+end Lexer
 
 inductive Token where
   | lParen
