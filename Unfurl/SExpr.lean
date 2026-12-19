@@ -25,7 +25,7 @@ def get? : Option UInt8 := l.source.get? l.index
 def peek? : Option UInt8 := l.advance.get?
 
 partial def advanceWhile (l : Lexer) (pred : UInt8 → Bool) :=
-  match l.get?.map pred with
+  match l.get?.filter pred with
   | .some _ => l.advance.advanceWhile pred
   | .none => l
 
