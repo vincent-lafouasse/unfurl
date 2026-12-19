@@ -58,7 +58,7 @@ def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
 @[inline]
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
   if Decimal.isIntStartByte start then
-    Decimal.isValidInt lexeme |>.thenSome (.integer <| Decimal.parseInt lexeme)
+    Decimal.isValidInt lexeme |>.then λ () => Token.integer <| Decimal.parseInt lexeme
   else
     CIdentifier.isValid lexeme |>.thenSome (.identifier lexeme)
 
