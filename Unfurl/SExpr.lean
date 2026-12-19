@@ -40,6 +40,9 @@ partial def lookingAt (l : Lexer) (s : String.Slice) : Bool :=
   | .none, .some _ => false
   | _, .none => true
 
+def peekingAt (l : Lexer) (s : String.Slice) : Bool :=
+  l.advance.lookingAt s
+
 end Lexer
 
 inductive Token where
