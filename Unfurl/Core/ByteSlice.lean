@@ -17,7 +17,7 @@ public def pop (s : ByteSlice) :=
 public def popFront (s : ByteSlice) :=
   ByteSlice.slice s 1
 
--- XXX Option.guardLazy; ByteSlice.getElem
+-- XXX Option.guardLazy
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
   if i >= s.size then none else s[i]!
 
