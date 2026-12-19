@@ -29,6 +29,6 @@ public def parseInt (s : ByteSlice) : Int :=
   sign * parseNat s
 
 public def isIntStartByte :=
-  Combinator.either UInt8.isDigit ('-' == ·)
+  Combinator.either UInt8.isDigit (· == '-')
 
 end Decimal
