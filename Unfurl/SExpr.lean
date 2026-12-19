@@ -17,6 +17,9 @@ partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteS
   | .none => init
   | .some b => foldl f (f init b) (slice s 1)
 
+instance : ToString ByteSlice where
+  toString s := foldl (λ acc byte => acc.push (Char.ofUInt8 byte)) "" s
+
 end ByteSlice
 
 namespace SExpr
