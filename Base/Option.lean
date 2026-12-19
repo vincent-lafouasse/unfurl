@@ -26,7 +26,9 @@ public def Option.okOrElse (opt : Option α) (err : ε) : Except ε α :=
   | .none => .error err
 
 public def Option.okOrElseLazy (opt : Option α) (err : Thunk ε) : Except ε α :=
-  Option.okOrElse opt err.get
+  match opt with
+  | .some a => pure a
+  | .none => .error err.get
 
 public def Option.unwrapBoolOr (opt : Option Bool) (fallback : Bool) : Bool :=
   match opt with
@@ -34,7 +36,9 @@ public def Option.unwrapBoolOr (opt : Option Bool) (fallback : Bool) : Bool :=
   | .none => fallback
 
 public def Option.unwrapBoolOrLazy (opt : Option Bool) (fallback : Unit → Bool) : Bool :=
-  Option.unwrapBoolOr  opt (fallback ())
+  match opt with
+  | .some b => b
+  | .none => fallback ()
 
 public instance : HOr (Option Bool) Bool Bool where
   hOr := Option.unwrapBoolOr
