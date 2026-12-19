@@ -22,6 +22,9 @@ instance : ToString ByteSlice where
 
 end ByteSlice
 
+instance : Coe UInt8 Char where
+  coe := Char.ofUInt8
+
 namespace SExpr
 
 structure Lexer where
