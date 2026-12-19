@@ -52,16 +52,17 @@ def tablesAgree : Bool :=
 #guard tablesAgree
 
 def find? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
-  let get (i : Nat) : UInt8 := table[i]!.fst
-  let rec iter (lo hi : Nat) : Option UInt8 :=
-    if lo < hi then
+  let get (i : Nat) (h : i < table.size) : UInt8 := table[i].fst
+  let rec iter (lo hi : Nat) (h : hi ≤ table.size) : Option UInt8 :=
+    if hlt : lo < hi then
       let mid := lo + (hi - lo) / 2
-      match compare (get mid) key with
-      | .lt => iter (mid + 1) hi
-      | .gt => iter lo mid
-      | .eq => some table[mid]!.snd
+      have hm : mid < table.size := by omega
+      match compare (get mid hm) key with
+      | .lt => iter (mid + 1) hi h
+      | .gt => iter lo mid (by omega)
+      | .eq => some table[mid].snd
     else none
-  iter 0 table.size
+  iter 0 table.size (Nat.le_refl _)
 
 #guard find? 'a'.toUInt8 letterByteTable == some 0x07
 
