@@ -13,7 +13,7 @@ public def isValidNat (s : ByteSlice) : Bool :=
   s.size != 0 && not (badLeadingZero || hasNonDigit)
 
 public def isValidInt (s : ByteSlice) : Bool :=
-  match s.front?.map Char.ofUInt8 with
+  match Char.ofUInt8 <$> s.front? with
   | none => false
   | some '-' => not (s.isString "-0") && isValidNat s.popFront
   | some _ => isValidNat s
@@ -28,7 +28,7 @@ public def parseInt (s : ByteSlice) : Int :=
   let (sign, s) := if s.startsWith "-" then (-1, s.popFront) else (1, s)
   sign * parseNat s
 
-public def isIntStartByte (c : UInt8) :=
-  UInt8.isDigit c || '-' == c
+public def isIntStartByte :=
+  Combinator.either UInt8.isDigit ('-' == ·)
 
 end Decimal
