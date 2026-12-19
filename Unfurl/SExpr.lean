@@ -148,6 +148,7 @@ def Lexer.nextToken' (l : Lexer) : Except LexError (Lexer × Token) := do
   let c_coe : Char := c
   match c_coe with
   | '(' => pure (l.advance, .lParen)
+  | ')' => pure (l.advance, .rParen)
   | _ => Atom.parse l c
 
 def nextToken (input : String.Slice) : Except LexError (Token × String.Slice) := do
