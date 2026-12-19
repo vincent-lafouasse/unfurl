@@ -34,8 +34,11 @@ partial def skip (l : Lexer) (n : Nat) : Lexer :=
 def take (l : Lexer) (n : Nat) : Lexer × ByteSlice :=
   (l.skip n, l.source.slice (l.index) (l.index + n))
 
-def on (l : Lexer) (c : Char) : Bool :=
-  l.get? |>.filter (λ x => x == c) |>.isSome
+partial def lookingAt (l : Lexer) (s : String.Slice) : Bool :=
+  match l.get?, s.front? with
+  | .some c1, .some c2 => c2 == c1 && l.advance.lookingAt (s.drop 1)
+  | .none, .some _ => false
+  | _, .none => true
 
 end Lexer
 
@@ -110,9 +113,9 @@ def skipWhitespace (l : Lexer) := l.advanceWhile UInt8.isWhiteSpace
 def skipToColumn1 (l : Lexer) := l.advanceWhile (λ c => c != '\n')
 
 partial def skipTrivia (l : Lexer) : Lexer :=
-  let l := if l.on ';' then l.skipToColumn1 else l
+  let l := if l.lookingAt ";" then l.skipToColumn1 else l
   let l := l.skipWhitespace
-  if l.on ';' then l.skipTrivia else l
+  if l.lookingAt ";" then l.skipTrivia else l
 
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
