@@ -111,7 +111,7 @@ def isValidIdentifier (s : ByteSlice) : Bool :=
 def isValidNat (s : ByteSlice) : Bool :=
   let badLeadingZero := s.size > 1 && s.front? == some '0'.toUInt8
   let hasNonDigit := s.any (Combinator.not UInt8.isDigit)
-  not (badLeadingZero || hasNonDigit)
+  s.size != 0 && not (badLeadingZero || hasNonDigit)
 
 def isValidInt (s : ByteSlice) : Bool :=
   match s.front?.map Char.ofUInt8 with
