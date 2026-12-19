@@ -43,9 +43,9 @@ private partial def coTraverse (s : ByteSlice) (str : String.Slice) : Option Tra
     else some ⟨.some s, .some str⟩
 
 public partial def startsWith (s : ByteSlice) (str : String.Slice) : Bool :=
-  if let some remainder := s.coTraverse str
-  then remainder.bytes.isSome
-  else false
+  match s.coTraverse str with
+  | .some ⟨.some _, .none⟩ => true
+  | _ => false
 
 public def isString (s : ByteSlice) (str : String.Slice) : Bool :=
   s.coTraverse str |>.isNone
