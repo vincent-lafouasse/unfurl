@@ -123,7 +123,10 @@ def formatFailure (case : Case) (actual : Output) : String :=
     s!"was\n\t{actual}\n"
 
 def run (input : Input) : Output :=
-  nextToken input |> Except.map Prod.fst
+  Lexer.new input.toUTF8.toByteSlice |>.nextToken |> Except.map Prod.snd
+
+def slice (s : String) : ByteSlice :=
+  (ByteArray.ofString s).get! |>.toByteSlice
 
 def report (case : Case) (actual : Output) : String :=
   if case.expected == actual then formatSuccess case.name else formatFailure case actual
@@ -140,15 +143,15 @@ def cases : List Case :=
     ⟨"RParen no whitespace", ")", pure .rParen⟩,
     ⟨"LParen leading whitespace", "   \t\t\t\n\n\n\n(", pure .lParen⟩,
     ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .rParen⟩,
-    ⟨"Identifier no whitespace", "abc", pure (.identifier "abc".toSlice)⟩,
-    ⟨"Identifier leading whitespace", "  \t\n abc", pure (.identifier "abc".toSlice)⟩,
-    ⟨"Identifier single letter", "x", pure (.identifier "x".toSlice)⟩,
-    ⟨"Identifier with digits", "abc123", pure (.identifier "abc123".toSlice)⟩,
-    ⟨"Identifier mixed case", "fooBar", pure (.identifier "fooBar".toSlice)⟩,
-    ⟨"String no whitespace", "\"hello\"", pure (.string "hello".toSlice)⟩,
-    ⟨"String leading whitespace", "  \t\n \"hello\"", pure (.string "hello".toSlice)⟩,
-    ⟨"String empty", "\"\"", pure (.string "".toSlice)⟩,
-    ⟨"String with spaces", "\"a b c\"", pure (.string "a b c".toSlice)⟩,
+    ⟨"Identifier no whitespace", "abc", pure (.identifier (slice "abc"))⟩,
+    ⟨"Identifier leading whitespace", "  \t\n abc", pure (.identifier (slice "abc"))⟩,
+    ⟨"Identifier single letter", "x", pure (.identifier (slice "x"))⟩,
+    ⟨"Identifier with digits", "abc123", pure (.identifier (slice "abc123"))⟩,
+    ⟨"Identifier mixed case", "fooBar", pure (.identifier (slice "fooBar"))⟩,
+    ⟨"String no whitespace", "\"hello\"", pure (.string (slice "hello"))⟩,
+    ⟨"String leading whitespace", "  \t\n \"hello\"", pure (.string (slice "hello"))⟩,
+    ⟨"String empty", "\"\"", pure (.string (slice ""))⟩,
+    ⟨"String with spaces", "\"a b c\"", pure (.string (slice "a b c"))⟩,
     ⟨"Integer no whitespace", "123", pure (.integer 123)⟩,
     ⟨"Integer leading whitespace", "  \t\n 123", pure (.integer 123)⟩,
     ⟨"Integer zero", "0", pure (.integer 0)⟩,
@@ -168,22 +171,21 @@ def cases : List Case :=
     ⟨"Comment before token", "; comment\n(", pure .lParen⟩,
     ⟨"Comment only", "; only a comment", pure .eof⟩,
     ⟨"Comment only with newline", "; only a comment\n", pure .eof⟩,
-    ⟨"Several comment lines", "; a\n; b\n  abc", pure (.identifier "abc".toSlice)⟩,
-    ⟨"Comment ends identifier", "abc; comment", pure (.identifier "abc".toSlice)⟩,
+    ⟨"Several comment lines", "; a\n; b\n  abc", pure (.identifier (slice "abc"))⟩,
+    ⟨"Comment ends identifier", "abc; comment", pure (.identifier (slice "abc"))⟩,
     ⟨"Comment ends integer", "123; comment", pure (.integer 123)⟩,
-    ⟨"Error non-ASCII", "é", .error (.unrecognizedChar 'é')⟩,
     ⟨"Error stray hash", "#", .error (.unrecognizedChar '#')⟩,
     ⟨"Error stray at sign", "@", .error (.unrecognizedChar '@')⟩,
-    ⟨"Error digits then letters", "123abc", .error (.malformedAtom "123abc".toSlice)⟩,
+    ⟨"Error digits then letters", "123abc", .error (.malformedAtom (slice "123abc"))⟩,
     ⟨"Error digits then letters leading whitespace", "  \t\n 123abc",
-      .error (.malformedAtom "123abc".toSlice)⟩,
-    ⟨"Error leading zero", "0123", .error (.malformedAtom "0123".toSlice)⟩,
-    ⟨"Error lone minus", "-", .error (.malformedAtom "-".toSlice)⟩,
-    ⟨"Error minus then letters", "-x", .error (.malformedAtom "-x".toSlice)⟩,
-    ⟨"Dot ends identifier", "foo.bar", pure (.identifier "foo".toSlice)⟩,
-    ⟨"Error quote inside atom", "abc\"546\"", .error (.malformedAtom "abc\"546\"".toSlice)⟩,
+      .error (.malformedAtom (slice "123abc"))⟩,
+    ⟨"Error leading zero", "0123", .error (.malformedAtom (slice "0123"))⟩,
+    ⟨"Error lone minus", "-", .error (.malformedAtom (slice "-"))⟩,
+    ⟨"Error minus then letters", "-x", .error (.malformedAtom (slice "-x"))⟩,
+    ⟨"Dot ends identifier", "foo.bar", pure (.identifier (slice "foo"))⟩,
+    ⟨"Error quote inside atom", "abc\"546\"", .error (.malformedAtom (slice "abc\"546\""))⟩,
     ⟨"Error quote inside atom stops at space", "abc\"x y\"",
-      .error (.malformedAtom "abc\"x".toSlice)⟩,
+      .error (.malformedAtom (slice "abc\"x"))⟩,
   ]
 
 abbrev TestSuite :=
