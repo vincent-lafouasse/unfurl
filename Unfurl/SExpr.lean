@@ -3,6 +3,7 @@ module
 import Unfurl.Core
 import Base.Combinator
 import Base.Bool
+import Base.Option
 
 namespace SExpr
 
@@ -65,9 +66,9 @@ def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) :=
   match gatherAtom l with -- XXX ok_or_else bind ok_or_else
   | none => throw (.unrecognizedChar start)
   | some (lexeme, pastEnd) =>
-    match toToken? start lexeme with
-    | some token => pure (token, pastEnd)
-    | none => throw (.malformedAtom lexeme)
+    (toToken? start lexeme
+      |>.map λ token => (token, pastEnd))
+      |>.okOrElse (.malformedAtom lexeme)
 
 end Atom
 
