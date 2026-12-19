@@ -21,6 +21,15 @@ def advance : Lexer := if l.eof then l else { l with index := l.index + 1 }
 
 def get? : Option UInt8 := l.source.get? l.index
 
+partial def lookingAt (l : Lexer) (s : String.Slice) : Bool :=
+  match l.get?, s.front? with
+  | .some c1, .some c2 => c2 == c1 && l.advance.lookingAt (s.drop 1)
+  | .none, .some _ => false
+  | _, .none => true
+
+def peekingAt (l : Lexer) (s : String.Slice) : Bool :=
+  l.advance.lookingAt s
+
 def peek? : Option UInt8 := l.advance.get?
 
 partial def advanceWhile (l : Lexer) (pred : UInt8 → Bool) :=
@@ -33,15 +42,6 @@ partial def skip (l : Lexer) (n : Nat) : Lexer :=
 
 def take (l : Lexer) (n : Nat) : Lexer × ByteSlice :=
   (l.skip n, l.source.slice (l.index) (l.index + n))
-
-partial def lookingAt (l : Lexer) (s : String.Slice) : Bool :=
-  match l.get?, s.front? with
-  | .some c1, .some c2 => c2 == c1 && l.advance.lookingAt (s.drop 1)
-  | .none, .some _ => false
-  | _, .none => true
-
-def peekingAt (l : Lexer) (s : String.Slice) : Bool :=
-  l.advance.lookingAt s
 
 end Lexer
 
@@ -119,6 +119,9 @@ partial def skipTrivia (l : Lexer) : Lexer :=
   let l := if l.lookingAt ";" then l.skipToColumn1 else l
   let l := l.skipWhitespace
   if l.lookingAt ";" then l.skipTrivia else l
+
+def parseString (l : Lexer) : Except LexError (Lexer × Token) := do
+  sorry
 
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
