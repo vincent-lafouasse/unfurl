@@ -50,11 +50,8 @@ def gatherAtom (l : Cursor) : Option (Cursor × ByteSlice) :=
   let len := pastEnd.index - l.index
   if len == 0 then none else l.take len
 
-def isIntStartByte (c : UInt8) :=
-  UInt8.isDigit c || c == '-'.toUInt8
-
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
-  if isIntStartByte start then
+  if Decimal.isIntStartByte start then
     if Decimal.isValidInt lexeme then some (.integer (Decimal.parseInt lexeme)) else none
   else
     if CIdentifier.isValid lexeme then some (.identifier lexeme) else none

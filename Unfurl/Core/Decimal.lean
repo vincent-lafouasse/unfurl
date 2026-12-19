@@ -28,4 +28,7 @@ public def parseInt (s : ByteSlice) : Int :=
   let (sign, s) := if s.front? == some '-'.toUInt8 then (-1, s.slice 1) else (1, s)
   sign * parseNat s
 
+public def isIntStartByte (c : UInt8) :=
+  UInt8.isDigit c || c == '-'.toUInt8
+
 end Decimal
