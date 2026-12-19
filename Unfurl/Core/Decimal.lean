@@ -9,8 +9,8 @@ namespace Decimal
 
 public def isValidNat (s : ByteSlice) : Bool :=
   let badLeadingZero := s.size > 1 && s.startsWith "0"
-  let hasNonDigit := s.any (Combinator.not UInt8.isDigit)
-  s.size != 0 && not (badLeadingZero || hasNonDigit)
+  let allDigits := s.all UInt8.isDigit
+  s.size != 0 && allDigits && not badLeadingZero
 
 public def isValidInt (s : ByteSlice) : Bool :=
   match Char.ofUInt8 <$> s.front? with

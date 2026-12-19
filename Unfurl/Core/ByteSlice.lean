@@ -4,6 +4,7 @@ public import Std.Data.ByteSlice
 
 public import Unfurl.Core.Ascii
 import Unfurl.Core.String
+import Unfurl.Core.Combinator
 
 namespace ByteSlice
 
@@ -31,6 +32,9 @@ public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   match s.front? with
   | none => false
   | some b => if pred b then true else s.popFront.any pred
+
+public def all (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
+  not <| s.any (Combinator.not pred)
 
 structure TraversalRemainder where
   bytes : Option ByteSlice
