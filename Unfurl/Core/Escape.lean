@@ -48,6 +48,15 @@ def isSorted (table : Array UInt8) :=
 
 #guard isSorted letterByteTable.unzip.fst
 
+def tablesAgree : Bool :=
+  let swapped :=
+    let (fst, snd) := byteLetterTable.unzip
+    Array.zip snd fst
+  let sorted := swapped.qsort λ (x, _) (y, _) => x < y
+  letterByteTable == sorted
+
+#guard tablesAgree
+
 def find? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
   let get (i : Nat) : UInt8 := table[i]!.fst
   let rec iter (lo hi : Nat) : Option UInt8 :=
