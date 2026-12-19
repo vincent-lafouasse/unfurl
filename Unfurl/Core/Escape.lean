@@ -31,11 +31,12 @@ def sortByFst (table : Array (UInt8 × UInt8)) :=
 def letterByteTable : Array (UInt8 × UInt8) :=
   sortByFst letterByteTableData
 
+def swap (table : Array (UInt8 × UInt8)) :=
+  let (fst, snd) := table.unzip
+  Array.zip snd fst
+
 def byteLetterTable : Array (UInt8 × UInt8) :=
-  let swapped :=
-    let (fst, snd) := letterByteTableData.unzip
-    Array.zip snd fst
-  sortByFst swapped
+  sortByFst (swap letterByteTableData)
 
 def isSorted (table : Array UInt8) :=
   let growing i := (table[i]! < table[i + 1]! : Bool)
@@ -46,11 +47,7 @@ def isSorted (table : Array UInt8) :=
 #guard isSorted letterByteTable.unzip.fst
 
 def tablesAgree : Bool :=
-  let swapped :=
-    let (fst, snd) := byteLetterTable.unzip
-    Array.zip snd fst
-  let sorted := swapped.qsort λ (x, _) (y, _) => x < y
-  letterByteTable == sorted
+  letterByteTable == sortByFst (swap byteLetterTable)
 
 #guard tablesAgree
 
