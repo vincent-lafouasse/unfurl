@@ -33,7 +33,7 @@ public def peekingAtString (l : Cursor) (s : String.Slice) : Bool :=
   l.advance.lookingAtString s
 
 public def lookingAtChar (l : Cursor) (c : Char) : Bool :=
-  l.get?.filter (λ x => x == c) |>.isSome
+  l.get?.filter (· == c) |>.isSome
 
 public def peekingAtChar (l : Cursor) (c : Char) : Bool :=
   l.advance.lookingAtChar c
@@ -48,6 +48,6 @@ public def advanceWhileByte (l : Cursor) (pred : UInt8 → Bool) :=
 
 public def skipWhitespace (l : Cursor) := l.advanceWhileByte UInt8.isWhitespace
 
-public def skipToColumn1 (l : Cursor) := l.advanceWhileByte (λ c => c != '\n') |>.advance
+public def skipToColumn1 (l : Cursor) := l.advanceWhileByte (· != '\n') |>.advance
 
 end Cursor

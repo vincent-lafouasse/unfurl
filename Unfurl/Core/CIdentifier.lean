@@ -8,7 +8,7 @@ import Unfurl.Core.Combinator
 namespace CIdentifier
 
 public def isStartByte :=
-  Combinator.either UInt8.isAlpha (λ c => c == '_')
+  Combinator.either UInt8.isAlpha (· == '_')
 
 public def isBodyByte :=
   Combinator.either isStartByte UInt8.isDigit
