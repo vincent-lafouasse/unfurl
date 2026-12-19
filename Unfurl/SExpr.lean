@@ -68,8 +68,16 @@ instance : ToString LexError where
 
 namespace Atom
 
-def charInGatherSet (c : UInt8) : Bool :=
-  sorry
+def byteInString (s : String.Slice) (b : UInt8) : Bool :=
+  s.bytes.find? (λ x => x == b) |>.isSome
+
+def charInGatherSet : UInt8 → Bool :=
+  either UInt8.isAlphanum (byteInString "\"_-")
+
+def gather (l : Lexer) : Option (Lexer × ByteSlice) :=
+  let pastEndLexer := l.advanceWhile charInGatherSet
+  let len := pastEndLexer.index - l.index
+  if len == 0 then none else l.take len
 
 end Atom
 
