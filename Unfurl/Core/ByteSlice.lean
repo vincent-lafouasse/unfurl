@@ -46,7 +46,7 @@ private partial def coTraverse (s : ByteSlice) (str : String.Slice) : Option Tra
 
 public def startsWith (s : ByteSlice) (str : String.Slice) : Bool :=
   match s.coTraverse str with
-  | .some ⟨.some _, .none⟩ => true
+  | .some ⟨.some _, .none⟩ | .none => true
   | _ => false
 
 public def isString (s : ByteSlice) (str : String.Slice) : Bool :=
