@@ -130,7 +130,11 @@ partial def skipTrivia (l : Lexer) : Lexer :=
   if l.lookingAtChar ';' then l.skipTrivia else l
 
 def parseString (l : Lexer) : Except LexError (Lexer × Token) := do
-  sorry
+  let endLexer := l.advance.advanceWhile' (λ c => c != '"')
+  if l.eof then throw (.unterminatedString l.index) else
+    let l := l.advance
+    let (_, lexeme) := l.take (endLexer.index - l.index)
+    pure (l.advance, .string lexeme)
 
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
@@ -139,6 +143,7 @@ def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   match c_coe with
   | '(' => pure (l.advance, .lParen)
   | ')' => pure (l.advance, .rParen)
+  | '"' => l.parseString
   | _ => Atom.parse l c
 
 end Lexer
