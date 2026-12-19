@@ -10,14 +10,17 @@ namespace ByteSlice
 public def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
-public def pop (s : ByteSlice) := ByteSlice.slice s 0 (s.size - 1)
+public def pop (s : ByteSlice) :=
+  ByteSlice.slice s 0 (s.size - 1)
 
-public def popFront (s : ByteSlice) := ByteSlice.slice s 1
+public def popFront (s : ByteSlice) :=
+  ByteSlice.slice s 1
 
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
   if i >= s.size then none else s.get! i
 
-public def front? (s : ByteSlice) := s.get? 0
+public def front? (s : ByteSlice) :=
+  s.get? 0
 
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   match s.front? with

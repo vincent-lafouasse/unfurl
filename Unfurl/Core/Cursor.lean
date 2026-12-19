@@ -10,13 +10,16 @@ public structure Cursor where
 
 namespace Cursor
 
-public def new (source : ByteSlice) : Cursor := { source, index := 0 }
+public def new (source : ByteSlice) : Cursor :=
+  { source, index := 0 }
 
 variable (l : Cursor)
 
-public def atEnd : Bool := l.index >= l.source.size
+public def atEnd : Bool :=
+  l.index >= l.source.size
 
-public def advance : Cursor := if l.atEnd then l else { l with index := l.index + 1 }
+public def advance : Cursor :=
+  if l.atEnd then l else { l with index := l.index + 1 }
 
 public partial def skip (l : Cursor) (n : Nat) : Cursor :=
   if n == 0 then l else l.advance.skip (n - 1)
@@ -24,7 +27,8 @@ public partial def skip (l : Cursor) (n : Nat) : Cursor :=
 public def take (l : Cursor) (n : Nat) : ByteSlice × Cursor :=
   (l.source.slice (l.index) (l.index + n), l.skip n)
 
-public def get? : Option UInt8 := l.source.get? l.index
+public def get? : Option UInt8 :=
+  l.source.get? l.index
 
 public def lookingAtString (l : Cursor) (s : String.Slice) : Bool :=
   (l.source.slice l.index).startsWith s
@@ -41,7 +45,8 @@ public def lookingAtChar (l : Cursor) (c : Char) : Bool :=
 public def peekingAtChar (l : Cursor) (c : Char) : Bool :=
   l.advance.lookingAtChar c
 
-public def peek? : Option UInt8 := l.advance.get?
+public def peek? : Option UInt8 :=
+  l.advance.get?
 
 public partial def advanceWhile (l : Cursor) (pred : Cursor → Bool) :=
   if not l.atEnd && pred l then l.advance.advanceWhile pred else l
@@ -49,8 +54,10 @@ public partial def advanceWhile (l : Cursor) (pred : Cursor → Bool) :=
 public def advanceWhileByte (l : Cursor) (pred : UInt8 → Bool) :=
   l.advanceWhile (·.any pred)
 
-public def skipWhitespace (l : Cursor) := l.advanceWhileByte UInt8.isWhitespace
+public def skipWhitespace (l : Cursor) :=
+  l.advanceWhileByte UInt8.isWhitespace
 
-public def skipToColumn1 (l : Cursor) := l.advanceWhileByte (· != '\n') |>.advance
+public def skipToColumn1 (l : Cursor) :=
+  l.advanceWhileByte (· != '\n') |>.advance
 
 end Cursor

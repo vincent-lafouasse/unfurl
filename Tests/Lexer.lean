@@ -214,7 +214,10 @@ abbrev Case :=
 partial def tokenize (l : Cursor) (acc : Array Token) : Except Error (List Token) := do
   let (tok, l) ← nextToken l
   let acc := acc.push tok
-  if tok == .eof then pure acc.toList else tokenize l acc
+  if tok == .eof then
+    pure acc.toList
+  else
+    tokenize l acc
 
 def run (input : Input) : Output :=
   tokenize (Cursor.new input.toUTF8) #[]
