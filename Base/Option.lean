@@ -29,19 +29,3 @@ public def Option.okOrElseLazy (opt : Option α) (err : Thunk ε) : Except ε α
   match opt with
   | .some a => pure a
   | .none => .error err.get
-
-public def Option.unwrapBoolOr (opt : Option Bool) (fallback : Bool) : Bool :=
-  match opt with
-  | .some b => b
-  | .none => fallback
-
-public def Option.unwrapBoolOrLazy (opt : Option Bool) (fallback : Unit → Bool) : Bool :=
-  match opt with
-  | .some b => b
-  | .none => fallback ()
-
-public instance : HOr (Option Bool) Bool Bool where
-  hOr := Option.unwrapBoolOr
-
-public instance : HOrElse (Option Bool) Bool Bool where
-  hOrElse := Option.unwrapBoolOrLazy
