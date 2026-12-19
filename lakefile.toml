@@ -8,6 +8,10 @@ name = "unfurl"
 root = "Main"
 
 [[lean_lib]]
+name = "unfurl-base"
+globs = ["Base.+"]
+
+[[lean_lib]]
 name = "unfurl-core"
 roots = ["Unfurl.Entry"]
 globs = ["Unfurl.+"]

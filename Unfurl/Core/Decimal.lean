@@ -3,7 +3,7 @@ module
 public import Unfurl.Core.ByteSlice
 public import Unfurl.Core.Ascii
 
-import Unfurl.Core.Combinator
+import Base.Combinator
 
 namespace Decimal
 

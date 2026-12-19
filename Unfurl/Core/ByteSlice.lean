@@ -3,8 +3,8 @@ module
 public import Std.Data.ByteSlice
 
 public import Unfurl.Core.Ascii
-import Unfurl.Core.String
-import Unfurl.Core.Combinator
+import Base.String
+import Base.Combinator
 
 namespace ByteSlice
 
