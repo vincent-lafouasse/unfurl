@@ -138,6 +138,18 @@ def parseAtom (input : String.Slice) (start : Char) : Except LexError (Token × 
       if goodIdent? s then pure (.identifier s, input.drop s.length) -- length is deprecated somehow
       else throw (.malformedAtom s)
 
+def Lexer.skipWhitespace (l : Lexer) := l.advanceWhile UInt8.isWhiteSpace
+
+def Lexer.skipTrivia (l : Lexer) : Lexer := l.skipWhitespace
+
+def Lexer.nextToken' (l : Lexer) : Except LexError (Lexer × Token) := do
+  let l := l.skipTrivia
+  let some c := l.get? | return (l, .eof)
+  let c_coe : Char := c
+  match c_coe with
+  | '(' => pure (l.advance, .lParen)
+  | _ => Atom.parse l c
+
 def nextToken (input : String.Slice) : Except LexError (Token × String.Slice) := do
   let input := input.dropWhile Char.isWhitespace
   let c ←
