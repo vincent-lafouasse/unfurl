@@ -78,7 +78,7 @@ partial def skipTrivia (l : Cursor) : Cursor :=
 
 def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   let endCursor := l.advance.advanceWhileByte (· != '"')
-  endCursor.atEnd.okOr (.unterminatedString l.index)
+  (not endCursor.atEnd).okOr (.unterminatedString l.index)
     <&> λ () =>
       let l := l.advance
       let (lexeme, _) := l.take (endCursor.index - l.index)
