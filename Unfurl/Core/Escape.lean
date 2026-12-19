@@ -64,11 +64,11 @@ def find? (key : UInt8) (table : Array (UInt8 × UInt8)) :=
 
 -- @[inline]
 public def byteOfLetter? (letter : UInt8) : Option UInt8 :=
-  sorry
+  find? letter letterByteTable
 
 -- @[inline]
 public def letterOfByte? (byte : UInt8) : Option UInt8 :=
-  sorry
+  find? byte byteLetterTable
 
 -- @[inline]
 public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
