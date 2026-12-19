@@ -112,7 +112,7 @@ def skipToColumn1 (l : Lexer) := l.advanceWhile (λ c => c != '\n')
 partial def skipTrivia (l : Lexer) : Lexer :=
   let l := if l.on ';' then l.skipToColumn1 else l
   let l := l.skipWhitespace
-  l.skipTrivia
+  if l.on ';' then l.skipTrivia else l
 
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
