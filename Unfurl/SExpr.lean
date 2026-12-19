@@ -38,11 +38,11 @@ def peekingAtC (l : Lexer) (c : Char) : Bool :=
 
 def peek? : Option UInt8 := l.advance.get?
 
-partial def advanceWhile' (l : Lexer) (pred : Lexer → Bool) :=
-  if pred l then l.advance.advanceWhile' pred else l
+partial def advanceWhile (l : Lexer) (pred : Lexer → Bool) :=
+  if pred l then l.advance.advanceWhile pred else l
 
-partial def advanceWhile (l : Lexer) (pred : UInt8 → Bool) :=
-  l.advanceWhile' (λ l => l.get?.filter pred |>.isSome)
+def advanceWhile' (l : Lexer) (pred : UInt8 → Bool) :=
+  l.advanceWhile (λ l => l.get?.filter pred |>.isSome)
 
 partial def skip (l : Lexer) (n : Nat) : Lexer :=
   if n == 0 then l else l.advance.skip (n - 1)
@@ -91,7 +91,7 @@ def charInGatherSet : UInt8 → Bool :=
   either UInt8.isAlphanum (byteInString "\"_-")
 
 def gatherAtom (l : Lexer) : Option (Lexer × ByteSlice) :=
-  let pastEndLexer := l.advanceWhile charInGatherSet
+  let pastEndLexer := l.advanceWhile' charInGatherSet
   let len := pastEndLexer.index - l.index
   if len == 0 then none else l.take len
 
@@ -118,9 +118,9 @@ end Atom
 
 namespace Lexer
 
-def skipWhitespace (l : Lexer) := l.advanceWhile UInt8.isWhiteSpace
+def skipWhitespace (l : Lexer) := l.advanceWhile' UInt8.isWhiteSpace
 
-def skipToColumn1 (l : Lexer) := l.advanceWhile (λ c => c != '\n')
+def skipToColumn1 (l : Lexer) := l.advanceWhile' (λ c => c != '\n')
 
 partial def skipTrivia (l : Lexer) : Lexer :=
   let l := if l.lookingAtChar ';' then l.skipToColumn1 else l

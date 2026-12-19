@@ -65,12 +65,12 @@ def tests : Array (String × Bool) :=
     -- advance stops at eof
     ("advance on empty", emptyLexer.advance == emptyLexer),
     ("advance at eof", lexer.advance.advance.advance.advance == lexer.advance.advance.advance),
-    -- advanceWhile
-    ("advanceWhile never", lexer.advanceWhile (λ _ => false) == lexer),
-    ("advanceWhile one byte", lexer.advanceWhile (· == 'a'.toUInt8) == lexer.advance),
-    ("advanceWhile two bytes", lexer.advanceWhile (· != 'c'.toUInt8) == lexer.advance.advance),
-    ("advanceWhile always", lexer.advanceWhile (λ _ => true) == lexer.advance.advance.advance),
-    ("advanceWhile on empty", emptyLexer.advanceWhile (λ _ => true) == emptyLexer),
+    -- advanceWhile'
+    ("advanceWhile' never", lexer.advanceWhile' (λ _ => false) == lexer),
+    ("advanceWhile' one byte", lexer.advanceWhile' (· == 'a'.toUInt8) == lexer.advance),
+    ("advanceWhile' two bytes", lexer.advanceWhile' (· != 'c'.toUInt8) == lexer.advance.advance),
+    ("advanceWhile' always", lexer.advanceWhile' (λ _ => true) == lexer.advance.advance.advance),
+    ("advanceWhile' on empty", emptyLexer.advanceWhile' (λ _ => true) == emptyLexer),
     -- skip
     ("skip 0", lexer.skip 0 == lexer),
     ("skip 1", lexer.skip 1 == lexer.advance),
