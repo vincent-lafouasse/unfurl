@@ -158,10 +158,10 @@ partial def skipTrivia (l : Lexer) : Lexer :=
 
 def parseString (l : Lexer) : Except LexError (Lexer × Token) := do
   let endLexer := l.advance.advanceWhile' (λ c => c != '"')
-  if l.eof then throw (.unterminatedString l.index) else
+  if endLexer.eof then throw (.unterminatedString l.index) else
     let l := l.advance
     let (_, lexeme) := l.take (endLexer.index - l.index)
-    pure (l.advance, .string lexeme)
+    pure (endLexer.advance, .string lexeme)
 
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
