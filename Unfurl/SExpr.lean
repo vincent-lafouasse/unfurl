@@ -2,6 +2,7 @@ module
 
 import Unfurl.Core
 import Base.Combinator
+import Base.Bool
 
 namespace SExpr
 
@@ -51,7 +52,7 @@ def isGatherByte : UInt8 → Bool :=
 def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := l.advanceWhileByte isGatherByte
   let len := pastEnd.index - l.index
-  if len == 0 then none else l.take len -- XXX guard
+  (len != 0).then λ () => l.take len
 
 @[inline]
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
