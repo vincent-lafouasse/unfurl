@@ -163,8 +163,8 @@ def parseString (l : Lexer) : Except LexError (Lexer × Token) := do
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
   let some c := l.get? | return (l, .eof)
-  let c_coe : Char := c
-  match c_coe with
+  let asChar : Char := c
+  match asChar with
   | '(' => pure (l.advance, .lParen)
   | ')' => pure (l.advance, .rParen)
   | '"' => l.parseString
