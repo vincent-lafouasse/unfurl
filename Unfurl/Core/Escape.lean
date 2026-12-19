@@ -48,6 +48,20 @@ def isSorted (table : Array UInt8) :=
 
 #guard isSorted letterByteTable.unzip.fst
 
+def bytePairFstLE : (UInt8 × UInt8) → (UInt8 × UInt8) → Bool := λ (x1, _) (x2, _) => x1 < x2
+
+def irrelevant : UInt8 :=
+  0
+
+def find? (key : UInt8) (table : Array (UInt8 × UInt8)) :=
+  table.binSearch (key, irrelevant) bytePairFstLE |>.map (·.snd)
+
+#guard find? 'a'.toUInt8 letterByteTable == some 0x07
+
+#guard find? 'f'.toUInt8 letterByteTable == some 0x0c
+
+#guard find? 67 letterByteTable == none
+
 -- @[inline]
 public def byteOfLetter? (letter : UInt8) : Option UInt8 :=
   sorry
