@@ -90,7 +90,7 @@ def byteInString (s : String.Slice) (b : UInt8) : Bool :=
   s.bytes.find? (λ x => x == b) |>.isSome
 
 def charInGatherSet : UInt8 → Bool :=
-  either UInt8.isAlphanum (byteInString "\"_-")
+  Combinator.either UInt8.isAlphanum (byteInString "\"_-")
 
 def gatherAtom (l : Lexer) : Option (Lexer × ByteSlice) :=
   let pastEndLexer := l.advanceWhile' charInGatherSet
@@ -98,10 +98,10 @@ def gatherAtom (l : Lexer) : Option (Lexer × ByteSlice) :=
   if len == 0 then none else l.take len
 
 def charInIdentStartSet :=
-  either UInt8.isAlpha (λ c => c == '_')
+  Combinator.either UInt8.isAlpha (λ c => c == '_')
 
 def charInIdentSet :=
-  either charInIdentStartSet UInt8.isDigit
+  Combinator.either charInIdentStartSet UInt8.isDigit
 
 def isValidIdentifier (s : ByteSlice) : Bool :=
   let startOk := s.front?.filter charInIdentStartSet |>.isSome

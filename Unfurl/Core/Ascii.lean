@@ -13,6 +13,6 @@ public def UInt8.isLower := Char.isLower ∘ Char.ofUInt8
 
 public def UInt8.isUpper := Char.isUpper ∘ Char.ofUInt8
 
-public def UInt8.isAlpha := either isUpper isLower
+public def UInt8.isAlpha := Combinator.either isUpper isLower
 
-public def UInt8.isAlphanum := either isAlpha isDigit
+public def UInt8.isAlphanum := Combinator.either isAlpha isDigit
