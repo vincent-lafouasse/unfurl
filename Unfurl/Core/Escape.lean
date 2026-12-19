@@ -48,7 +48,7 @@ def isSorted (table : Array UInt8) :=
 
 #guard isSorted letterByteTable.unzip.fst
 
-partial def find? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
+def find? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
   let get (i : Nat) : UInt8 := table[i]!.fst
   let rec iter (lo hi : Nat) : Option UInt8 :=
     if lo < hi then
