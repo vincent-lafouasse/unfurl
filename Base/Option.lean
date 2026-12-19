@@ -2,11 +2,6 @@ module
 
 public import Base.Thunk
 
--- XXX unwrapBoolOr Option Bool ->  Bool -> Bool
--- -- ie hOr
--- XXX unwrapBoolOrLazy Option Bool -> (fallback: Bool) -> Bool
--- -- ie hOrElse
-
 def Option.guardCond (cond : Bool) (b : β) : Option β :=
   if cond then
     .some b
