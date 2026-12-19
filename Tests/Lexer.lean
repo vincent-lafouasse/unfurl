@@ -7,6 +7,10 @@ public import Tests.Infra.TestSuite
 
 namespace LexerTest
 
+namespace Lexer
+
+end Lexer
+
 open SExpr
 
 abbrev Input :=

@@ -2,6 +2,7 @@ module
 
 import all Tests.Infra.TestSuite
 import all Tests.Lexer
+import all Tests.ByteSlice
 
 open TestSuite in
 def lexerRunSuite : IO UInt32 := do
@@ -12,5 +13,14 @@ def lexerRunSuite : IO UInt32 := do
   let exit := if summary.ok then 0 else 1
   pure exit
 
+def byteSliceRun : IO UInt32 := do
+  let failures := ByteSliceTest.testByteSliceFailures
+  if failures.isEmpty then pure 0
+  else
+    let () ← IO.println s!"ByteSlice failures: {failures}"
+    pure 1
+
 public def main : IO UInt32 := do
+  let byteSlice ← byteSliceRun
+  if byteSlice != 0 then return byteSlice
   lexerRunSuite
