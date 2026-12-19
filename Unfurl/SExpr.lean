@@ -129,13 +129,19 @@ def parseInt (s : ByteSlice) : Int :=
   let (sign, s) := if s.front? == some '-'.toUInt8 then (-1, s.slice 1) else (1, s)
   sign * parseNat s
 
+def isIntStart (c : UInt8) :=
+  UInt8.isDigit c || c == '-'.toUInt8
+
 def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
   match gatherAtom l with
   | .none => throw (.unrecognizedChar start)
   | .some (pastEndLexer, lexeme) =>
-    if isValidIdentifier lexeme
-    then pure (pastEndLexer, .identifier lexeme)
-    else throw (.malformedAtom lexeme)
+    if isIntStart start then
+      (if isValidInt lexeme then pure (pastEndLexer, .integer (parseInt lexeme))
+      else throw (.malformedAtom lexeme))
+    else
+      (if isValidIdentifier lexeme then pure (pastEndLexer, .identifier lexeme)
+      else throw (.malformedAtom lexeme))
 
 end Atom
 
