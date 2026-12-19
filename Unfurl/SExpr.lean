@@ -34,6 +34,9 @@ partial def skip (l : Lexer) (n : Nat) : Lexer :=
 def take (l : Lexer) (n : Nat) : Lexer × ByteSlice :=
   (l.skip n, l.source.slice (l.index) (l.index + n))
 
+def on (l : Lexer) (c : Char) : Bool :=
+  l.get? |>.filter (λ x => x == c) |>.isSome
+
 end Lexer
 
 inductive Token where
@@ -104,7 +107,12 @@ namespace Lexer
 
 def skipWhitespace (l : Lexer) := l.advanceWhile UInt8.isWhiteSpace
 
-def skipTrivia (l : Lexer) : Lexer := l.skipWhitespace
+def skipToColumn1 (l : Lexer) := l.advanceWhile (λ c => c != '\n')
+
+partial def skipTrivia (l : Lexer) : Lexer :=
+  let l := if l.on ';' then l.skipToColumn1 else l
+  let l := l.skipWhitespace
+  l.skipTrivia
 
 def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
