@@ -110,7 +110,8 @@ def isValidIdentifier (s : ByteSlice) : Bool :=
 
 def isValidNat (s : ByteSlice) : Bool :=
   let badLeadingZero := s.size > 1 && s.front? == some '0'.toUInt8
-  sorry
+  let hasNonDigit := s.any (Combinator.not UInt8.isDigit)
+  not (badLeadingZero || hasNonDigit)
 
 def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
   match gatherAtom l with
