@@ -17,6 +17,7 @@ public def pop (s : ByteSlice) :=
 public def popFront (s : ByteSlice) :=
   ByteSlice.slice s 1
 
+-- guardLazy
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
   if i >= s.size then none else s.get! i
 
@@ -28,6 +29,7 @@ public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s 
   | none => init
   | some b => foldl f (f init b) s.popFront
 
+-- HOrElse
 public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   match s.front? with
   | none => false
