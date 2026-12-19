@@ -40,6 +40,7 @@ inductive Token where
   | lParen
   | rParen
   | identifier (ident : String.Slice)
+  | identifier' (ident : ByteSlice)
   | string (s : String.Slice)
   | integer (i : Int)
   | eof
@@ -51,6 +52,7 @@ instance : ToString Token where
     | .lParen => "Lparen"
     | .rParen => "Rparen"
     | .identifier id => s!"Identifier({id})"
+    | .identifier' id => s!"Identifier({id})"
     | .string s => s!"String({s})"
     | .integer i => s!"Integer({i})"
     | .eof => "Eof"
@@ -58,6 +60,7 @@ instance : ToString Token where
 inductive LexError where
   | unrecognizedChar (c : Char)
   | malformedAtom (lexeme : String.Slice)
+  | malformedAtom' (lexeme : ByteSlice)
   deriving BEq
 
 instance : ToString LexError where
@@ -65,6 +68,7 @@ instance : ToString LexError where
     match err with
     | .unrecognizedChar c => s!"UnrecognizedChar({c})"
     | .malformedAtom lexeme => s!"MalformedAtom({lexeme})"
+    | .malformedAtom' lexeme => s!"MalformedAtom({lexeme})"
 
 namespace Atom
 
@@ -74,7 +78,7 @@ def byteInString (s : String.Slice) (b : UInt8) : Bool :=
 def charInGatherSet : UInt8 → Bool :=
   either UInt8.isAlphanum (byteInString "\"_-")
 
-def gather (l : Lexer) : Option (Lexer × ByteSlice) :=
+def gatherAtom (l : Lexer) : Option (Lexer × ByteSlice) :=
   let pastEndLexer := l.advanceWhile charInGatherSet
   let len := pastEndLexer.index - l.index
   if len == 0 then none else l.take len
@@ -89,6 +93,14 @@ def isValidIdentifier (s : ByteSlice) : Bool :=
   let startOk := s.front?.filter charInIdentStartSet |>.isSome
   let restOk := s.foldl (λ acc b => acc && charInIdentSet b) true
   startOk && restOk
+
+def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
+  match gatherAtom l with
+  | .none => throw (.unrecognizedChar start)
+  | .some (pastEndLexer, lexeme) =>
+    if isValidIdentifier lexeme
+    then pure (pastEndLexer, .identifier' lexeme)
+    else throw (.malformedAtom' lexeme)
 
 end Atom
 
