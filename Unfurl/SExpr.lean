@@ -35,7 +35,7 @@ def eof : Bool := l.index >= l.source.size
 
 def advance : Lexer := if l.eof then l else { l with index := l.index + 1 }
 
-def get? : Option UInt8 := if l.eof then none else l.source.get! l.index
+def get? : Option UInt8 := l.source.get? l.index
 
 def peek? : Option UInt8 := l.advance.get?
 
