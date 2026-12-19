@@ -30,11 +30,8 @@ public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s 
   | none => init
   | some b => foldl f (f init b) s.popFront
 
--- XXX HOrElse
 public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
-  match s.front? with
-  | none => false
-  | some b => if pred b then true else s.popFront.any pred
+  s.front?.any λ b => pred b || s.popFront.any pred
 
 public def all (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   not <| s.any (Combinator.not pred)
