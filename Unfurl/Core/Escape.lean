@@ -41,20 +41,20 @@ def byteLetterTable : Array (UInt8 × UInt8) :=
   ]
 
 def isSorted (table : Array UInt8) :=
-    let growing i := (table[i]! ≤ table[i + 1]! : Bool)
+    let growing i := (table[i]! < table[i + 1]! : Bool)
     (0...(table.size - 1)).iter.map growing |>.all id
 
 #guard isSorted byteLetterTable.unzip.fst
 
 #guard isSorted letterByteTable.unzip.fst
 
-def bytePairFstLE : (UInt8 × UInt8) → (UInt8 × UInt8) → Bool := λ (x1, _) (x2, _) => x1 < x2
+def bytePairFstLT : (UInt8 × UInt8) → (UInt8 × UInt8) → Bool := λ (x1, _) (x2, _) => x1 < x2
 
 def irrelevant : UInt8 :=
   0
 
 def find? (key : UInt8) (table : Array (UInt8 × UInt8)) :=
-  table.binSearch (key, irrelevant) bytePairFstLE |>.map (·.snd)
+  table.binSearch (key, irrelevant) bytePairFstLT |>.map (·.snd)
 
 #guard find? 'a'.toUInt8 letterByteTable == some 0x07
 
