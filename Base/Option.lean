@@ -2,8 +2,6 @@ module
 
 public import Base.Thunk
 
--- XXX guardCondLazy (cond : Bool) (body : → β) : Option β
--- XXX guardPredLazy (pred : α -> Bool) (body : → β) : Option β
 -- XXX okOrElse Option α -> ε -> Except ε α
 -- XXX okOrElseLazy Option α -> (→ ε) -> Except ε α
 -- XXX unwrapBoolOr Option Bool ->  Bool -> Bool
