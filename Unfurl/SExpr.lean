@@ -69,12 +69,6 @@ def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) :=
       (toToken? start lexeme)
         |>.okOrElse (.malformedAtom lexeme)
         |>.map λ token => (token, pastEnd)
---  match gatherAtom l with
---  | none => throw (.unrecognizedChar start)
---  | some (lexeme, pastEnd) =>
---    match toToken? start lexeme with
---    | some token => pure (token, pastEnd)
---    | none => throw (.malformedAtom lexeme)
 
 end Atom
 
