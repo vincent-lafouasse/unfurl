@@ -72,7 +72,7 @@ partial def skipTrivia (l : Cursor) : Cursor :=
   if l.lookingAtChar ';' then skipTrivia l else l
 
 def parseString (l : Cursor) : Except Error (Cursor × Token) := do
-  let endCursor := l.advance.advanceWhileByte (λ c => c != '"')
+  let endCursor := l.advance.advanceWhileByte (· != '"')
   if endCursor.atEnd then throw (.unterminatedString l.index) else
     let l := l.advance
     let (_, lexeme) := l.take (endCursor.index - l.index)
