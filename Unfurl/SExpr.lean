@@ -72,6 +72,7 @@ inductive LexError where
   | unrecognizedChar (c : Char)
   | malformedAtom (lexeme : ByteSlice)
   | unterminatedString (opening : Nat)
+  | invalidEscape (lexeme : ByteSlice)
   deriving BEq
 
 instance : ToString LexError where
@@ -80,6 +81,7 @@ instance : ToString LexError where
     | .unrecognizedChar c => s!"UnrecognizedChar({c})"
     | .malformedAtom lexeme => s!"MalformedAtom({lexeme})"
     | .unterminatedString pos => s!"UnterminatedString({pos})"
+    | .invalidEscape lexeme => s!"InvalidEscape({lexeme})"
 
 namespace Atom
 
