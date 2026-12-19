@@ -37,69 +37,70 @@ def emptyLexer : Lexer :=
 def offsetLexer : Lexer :=
   Lexer.new offsetAbc
 
-def tests : Array Bool :=
+def tests : Array (String × Bool) :=
   #[
     -- eof
-    emptyLexer.eof,
-    not lexer.eof,
-    not lexer.advance.advance.eof,
-    lexer.advance.advance.advance.eof,
+    ("eof on empty", emptyLexer.eof),
+    ("not eof at start", not lexer.eof),
+    ("not eof at last byte", not lexer.advance.advance.eof),
+    ("eof past last byte", lexer.advance.advance.advance.eof),
     -- get?
-    lexer.get? == .some 'a'.toUInt8,
-    lexer.advance.get? == .some 'b'.toUInt8,
-    lexer.advance.advance.get? == .some 'c'.toUInt8,
-    lexer.advance.advance.advance.get? == .none,
-    emptyLexer.get? == .none,
+    ("get? first byte", lexer.get? == .some 'a'.toUInt8),
+    ("get? second byte", lexer.advance.get? == .some 'b'.toUInt8),
+    ("get? last byte", lexer.advance.advance.get? == .some 'c'.toUInt8),
+    ("get? at eof", lexer.advance.advance.advance.get? == .none),
+    ("get? on empty", emptyLexer.get? == .none),
     -- peek?
-    lexer.peek? == .some 'b'.toUInt8,
-    lexer.advance.peek? == .some 'c'.toUInt8,
-    lexer.advance.advance.peek? == .none,
-    emptyLexer.peek? == .none,
-    lexer.advance.advance.advance.peek? == .none,
+    ("peek? from first byte", lexer.peek? == .some 'b'.toUInt8),
+    ("peek? from second byte", lexer.advance.peek? == .some 'c'.toUInt8),
+    ("peek? from last byte", lexer.advance.advance.peek? == .none),
+    ("peek? on empty", emptyLexer.peek? == .none),
+    ("peek? at eof", lexer.advance.advance.advance.peek? == .none),
     -- peek? is advance then get?
-    lexer.peek? == lexer.advance.get?,
-    lexer.advance.peek? == lexer.advance.advance.get?,
-    lexer.advance.advance.peek? == lexer.advance.advance.advance.get?,
-    emptyLexer.peek? == emptyLexer.advance.get?,
+    ("peek? is advance get? at first byte", lexer.peek? == lexer.advance.get?),
+    ("peek? is advance get? at second byte", lexer.advance.peek? == lexer.advance.advance.get?),
+    ("peek? is advance get? at last byte",
+      lexer.advance.advance.peek? == lexer.advance.advance.advance.get?),
+    ("peek? is advance get? on empty", emptyLexer.peek? == emptyLexer.advance.get?),
     -- advance stops at eof
-    emptyLexer.advance == emptyLexer,
-    lexer.advance.advance.advance.advance == lexer.advance.advance.advance,
+    ("advance on empty", emptyLexer.advance == emptyLexer),
+    ("advance at eof", lexer.advance.advance.advance.advance == lexer.advance.advance.advance),
     -- advanceWhile
-    lexer.advanceWhile (λ _ => false) == lexer,
-    lexer.advanceWhile (· == 'a'.toUInt8) == lexer.advance,
-    lexer.advanceWhile (· != 'c'.toUInt8) == lexer.advance.advance,
-    lexer.advanceWhile (λ _ => true) == lexer.advance.advance.advance,
-    emptyLexer.advanceWhile (λ _ => true) == emptyLexer,
+    ("advanceWhile never", lexer.advanceWhile (λ _ => false) == lexer),
+    ("advanceWhile one byte", lexer.advanceWhile (· == 'a'.toUInt8) == lexer.advance),
+    ("advanceWhile two bytes", lexer.advanceWhile (· != 'c'.toUInt8) == lexer.advance.advance),
+    ("advanceWhile always", lexer.advanceWhile (λ _ => true) == lexer.advance.advance.advance),
+    ("advanceWhile on empty", emptyLexer.advanceWhile (λ _ => true) == emptyLexer),
     -- skip
-    lexer.skip 0 == lexer,
-    lexer.skip 1 == lexer.advance,
-    lexer.skip 2 == lexer.advance.advance,
-    (lexer.skip 3).eof,
-    lexer.skip 5 == lexer.skip 3,
-    emptyLexer.skip 2 == emptyLexer,
+    ("skip 0", lexer.skip 0 == lexer),
+    ("skip 1", lexer.skip 1 == lexer.advance),
+    ("skip 2", lexer.skip 2 == lexer.advance.advance),
+    ("skip all", (lexer.skip 3).eof),
+    ("skip past end", lexer.skip 5 == lexer.skip 3),
+    ("skip on empty", emptyLexer.skip 2 == emptyLexer),
     -- take
-    (lexer.take 0).2 == emptySlice,
-    (lexer.take 0).1 == lexer,
-    (lexer.take 2).2 == ab,
-    (lexer.take 2).1 == lexer.skip 2,
-    (lexer.advance.take 2).2 == bc,
-    (lexer.take 3).2 == abc,
-    (lexer.take 5).2 == abc,
-    (lexer.take 5).1 == lexer.skip 3,
-    (lexer.advance.take 5).2 == bc,
-    (emptyLexer.take 2).2 == emptySlice,
+    ("take 0 slice", (lexer.take 0).2 == emptySlice),
+    ("take 0 lexer", (lexer.take 0).1 == lexer),
+    ("take 2 slice", (lexer.take 2).2 == ab),
+    ("take 2 lexer", (lexer.take 2).1 == lexer.skip 2),
+    ("take 2 after advance", (lexer.advance.take 2).2 == bc),
+    ("take all slice", (lexer.take 3).2 == abc),
+    ("take past end slice", (lexer.take 5).2 == abc),
+    ("take past end lexer", (lexer.take 5).1 == lexer.skip 3),
+    ("take past end after advance", (lexer.advance.take 5).2 == bc),
+    ("take on empty", (emptyLexer.take 2).2 == emptySlice),
     -- slice not starting at 0
-    offsetLexer.get? == .some 'a'.toUInt8,
-    offsetLexer.peek? == .some 'b'.toUInt8,
-    (offsetLexer.take 3).2 == abc,
-    (offsetLexer.advance.take 2).2 == bc,
-    (offsetLexer.skip 3).eof,
+    ("offset get?", offsetLexer.get? == .some 'a'.toUInt8),
+    ("offset peek?", offsetLexer.peek? == .some 'b'.toUInt8),
+    ("offset take all", (offsetLexer.take 3).2 == abc),
+    ("offset take after advance", (offsetLexer.advance.take 2).2 == bc),
+    ("offset skip all", (offsetLexer.skip 3).eof),
   ]
 
-def testLexerBasicFailures : Array Nat :=
-  let failures := Array.filter (λ (passed, _) => not passed) (Array.zipIdx tests)
-  let (_, indices) := Array.unzip failures
-  indices
+def testLexerBasicFailures : Array String :=
+  let failures := Array.filter (λ (_, passed) => not passed) tests
+  let (names, _) := Array.unzip failures
+  names
 
 end Basic
 
