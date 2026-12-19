@@ -13,20 +13,20 @@ namespace Basic
 open SExpr
 
 def abc : ByteSlice :=
-  (ByteArray.ofString "abc").get!
+  Option.get! (ByteArray.ofString "abc")
 
 def bc : ByteSlice :=
-  (ByteArray.ofString "bc").get!
+  Option.get! (ByteArray.ofString "bc")
 
 def ab : ByteSlice :=
-  (ByteArray.ofString "ab").get!
+  Option.get! (ByteArray.ofString "ab")
 
 def emptySlice : ByteSlice :=
   ByteArray.empty
 
 -- "xabc" sliced to "abc": the slice does not start at 0 in its array
 def offsetAbc : ByteSlice :=
-  (ByteArray.ofString "xabc").get! |>.toByteSlice 1
+  Option.get! (ByteArray.ofString "xabc") |>.toByteSlice 1
 
 def cursor : Cursor :=
   Cursor.new abc
@@ -126,7 +126,7 @@ def run (input : Input) : Output :=
   Cursor.new input.toUTF8 |> nextToken |> Except.map Prod.fst
 
 def slice (s : String) : ByteSlice :=
-  (ByteArray.ofString s).get!
+  Option.get! (ByteArray.ofString s)
 
 def report (case : Case) (actual : Output) : String :=
   if case.expected == actual then formatSuccess case.name else formatFailure case actual
