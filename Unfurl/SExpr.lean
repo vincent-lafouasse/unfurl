@@ -1,29 +1,7 @@
 module
 
-import Std.Data.ByteSlice
-
-namespace ByteSlice
-
-def isEmpty (s : ByteSlice) : Bool :=
-  s.start == s.stop
-
-def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
-  if i >= s.size then none else s.get! i
-
-def front? (s : ByteSlice) := s.get? 0
-
-partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
-  match s.front? with
-  | .none => init
-  | .some b => foldl f (f init b) (s.slice 1)
-
-instance : ToString ByteSlice where
-  toString s := foldl (λ acc byte => acc.push (Char.ofUInt8 byte)) "" s
-
-end ByteSlice
-
-instance : Coe UInt8 Char where
-  coe := Char.ofUInt8
+import Unfurl.Core.ByteSlice
+import Unfurl.Core.UInt8
 
 namespace SExpr
 

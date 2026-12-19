@@ -1,6 +1,6 @@
 module
 
-import all Unfurl.SExpr
+import Unfurl.Core.ByteSlice
 
 public import Tests.Infra.TestSuite
 
