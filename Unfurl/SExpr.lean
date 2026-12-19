@@ -12,10 +12,10 @@ def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
 
 def front? (s : ByteSlice) := s.get? 0
 
- partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
-   match s.front? with
-   | .none => init
-   | .some b => foldl f (f init b) (slice s 1)
+partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
+  match s.front? with
+  | .none => init
+  | .some b => foldl f (f init b) (slice s 1)
 
 end ByteSlice
 
