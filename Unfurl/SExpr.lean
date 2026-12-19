@@ -33,7 +33,7 @@ def peekingAtString (l : Lexer) (s : String.Slice) : Bool :=
 def lookingAtChar (l : Lexer) (c : Char) : Bool :=
   l.get?.filter (λ x => x == c) |>.isSome
 
-def peekingAtC (l : Lexer) (c : Char) : Bool :=
+def peekingAtChar (l : Lexer) (c : Char) : Bool :=
   l.advance.lookingAtChar c
 
 def peek? : Option UInt8 := l.advance.get?
