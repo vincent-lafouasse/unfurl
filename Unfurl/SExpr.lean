@@ -8,7 +8,7 @@ def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
 def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
-  if s.isEmpty then none else s.get! i
+  if i >= s.size then none else s.get! i
 
 def front? (s : ByteSlice) := s.get? 0
 
