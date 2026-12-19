@@ -15,7 +15,7 @@ public def isValidNat (s : ByteSlice) : Bool :=
 public def isValidInt (s : ByteSlice) : Bool :=
   match s.front?.map Char.ofUInt8 with
   | none => false
-  | some '-' => not (s.isString "-0") && isValidNat (s.slice 1)
+  | some '-' => not (s.isString "-0") && isValidNat s.popFront
   | some _ => isValidNat s
 
 -- ideally i would pass a proof that it's valid but error path should be
@@ -25,7 +25,7 @@ public def parseNat (s : ByteSlice) : Nat :=
   ByteSlice.foldl (λ acc byte => 10 * acc + fromAscii byte) 0 s
 
 public def parseInt (s : ByteSlice) : Int :=
-  let (sign, s) := if s.front? == some '-'.toUInt8 then (-1, s.slice 1) else (1, s)
+  let (sign, s) := if s.front? == some '-'.toUInt8 then (-1, s.popFront) else (1, s)
   sign * parseNat s
 
 public def isIntStartByte (c : UInt8) :=

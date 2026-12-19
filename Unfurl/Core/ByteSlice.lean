@@ -3,6 +3,7 @@ module
 public import Std.Data.ByteSlice
 
 import Unfurl.Core.Ascii
+import Unfurl.Core.String
 
 public def ByteArray.ofString (str : String) : Option ByteArray :=
   if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none
@@ -15,6 +16,10 @@ namespace ByteSlice
 public def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
+public def pop (s : ByteSlice) := ByteSlice.slice s 0 (s.size - 1)
+
+public def popFront (s : ByteSlice) := ByteSlice.slice s 1
+
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
   if i >= s.size then none else s.get! i
 
@@ -23,12 +28,12 @@ public def front? (s : ByteSlice) := s.get? 0
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   match s.front? with
   | none => init
-  | some b => foldl f (f init b) (s.slice 1)
+  | some b => foldl f (f init b) s.popFront
 
 public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   match s.front? with
   | none => false
-  | some b => if pred b then true else (s.slice 1).any pred
+  | some b => if pred b then true else s.popFront.any pred
 
 structure TraversalRemainder where
   bytes : Option ByteSlice
@@ -41,7 +46,7 @@ private partial def coTraverse (s : ByteSlice) (str : String.Slice) : Option Tra
   | some _, none => some ⟨some s, none⟩
   | some b, some c =>
     if c == b
-    then (s.slice 1).coTraverse (str.drop 1)
+    then s.popFront.coTraverse str.popFront
     else some ⟨some s, some str⟩
 
 public def startsWith (s : ByteSlice) (str : String.Slice) : Bool :=
