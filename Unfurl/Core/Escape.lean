@@ -8,14 +8,22 @@ public inductive Error where
   | invalid (lexeme : ByteSlice)
   | unterminated (lexeme : ByteSlice)
 
-public def isSimpleEscape (b : UInt8) : Bool :=
+public def byteOfLetter? (letter : UInt8) : Option UInt8 :=
   sorry
 
-public def isHexDigit (b : UInt8) : Bool :=
+public def letterOfByte? (byte : UInt8) : Option UInt8 :=
   sorry
 
--- l is at the backslash; on success, the returned cursor is past the escape
-public def validate (l : Cursor) : Except Error Cursor :=
+public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
+  sorry
+
+public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
+  sorry
+
+public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) :=
+  sorry
+
+public def pushRendered (acc : String) (byte : UInt8) : String :=
   sorry
 
 end Escape
