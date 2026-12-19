@@ -9,13 +9,13 @@ namespace ByteSliceTest
 open ByteSlice
 
 def testSlice : ByteSlice :=
-  ByteArray.mk #[0, 1, 2] |>.toByteSlice
+  ByteArray.mk #[0, 1, 2]
 
 def emptySlice : ByteSlice :=
-  ByteArray.empty.toByteSlice
+  ByteArray.empty
 
 def printableSlice : ByteSlice :=
-  (ByteArray.ofString "abc").get! |>.toByteSlice
+  (ByteArray.ofString "abc").get!
 
 def asString (s : ByteSlice) : String :=
   ToString.toString s

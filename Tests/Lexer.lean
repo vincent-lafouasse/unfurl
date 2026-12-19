@@ -13,16 +13,16 @@ namespace Basic
 open SExpr
 
 def abc : ByteSlice :=
-  (ByteArray.ofString "abc").get! |>.toByteSlice
+  (ByteArray.ofString "abc").get!
 
 def bc : ByteSlice :=
-  (ByteArray.ofString "bc").get! |>.toByteSlice
+  (ByteArray.ofString "bc").get!
 
 def ab : ByteSlice :=
-  (ByteArray.ofString "ab").get! |>.toByteSlice
+  (ByteArray.ofString "ab").get!
 
 def emptySlice : ByteSlice :=
-  ByteArray.empty.toByteSlice
+  ByteArray.empty
 
 -- "xabc" sliced to "abc": the slice does not start at 0 in its array
 def offsetAbc : ByteSlice :=
@@ -123,10 +123,10 @@ def formatFailure (case : Case) (actual : Output) : String :=
     s!"was\n\t{actual}\n"
 
 def run (input : Input) : Output :=
-  Cursor.new input.toUTF8.toByteSlice |> nextToken |> Except.map Prod.snd
+  Cursor.new input.toUTF8 |> nextToken |> Except.map Prod.snd
 
 def slice (s : String) : ByteSlice :=
-  (ByteArray.ofString s).get! |>.toByteSlice
+  (ByteArray.ofString s).get!
 
 def report (case : Case) (actual : Output) : String :=
   if case.expected == actual then formatSuccess case.name else formatFailure case actual
@@ -217,7 +217,7 @@ partial def tokenize (l : Cursor) (acc : Array Token) : Except Error (List Token
   if tok == .eof then pure acc.toList else tokenize l acc
 
 def run (input : Input) : Output :=
-  tokenize (Cursor.new input.toUTF8.toByteSlice) #[]
+  tokenize (Cursor.new input.toUTF8) #[]
 
 def report (case : Case) (actual : Output) : String :=
   s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++

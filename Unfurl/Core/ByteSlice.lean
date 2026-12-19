@@ -55,4 +55,7 @@ public def isString (s : ByteSlice) (str : String.Slice) : Bool :=
 public instance : ToString ByteSlice where
   toString s := foldl (λ acc byte => acc.push (Char.ofUInt8 byte)) "" s
 
+public instance : Coe ByteArray ByteSlice where
+  coe := ByteArray.toByteSlice
+
 end ByteSlice
