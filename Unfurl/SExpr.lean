@@ -29,6 +29,9 @@ partial def advanceWhile (l : Lexer) (pred : UInt8 → Bool) :=
 
 end Lexer
 
+def either {α : Type} (pred : α → Bool) (pred' : α → Bool) (a : α) :=
+  pred a || pred' a
+
 def UInt8.isWhiteSpace := Char.isWhitespace ∘ Char.ofUInt8
 
 def UInt8.isDigit := Char.isDigit ∘ Char.ofUInt8
@@ -36,6 +39,10 @@ def UInt8.isDigit := Char.isDigit ∘ Char.ofUInt8
 def UInt8.isLower := Char.isLower ∘ Char.ofUInt8
 
 def UInt8.isUpper := Char.isUpper ∘ Char.ofUInt8
+
+def UInt8.isAlpha := either isUpper isLower
+
+def UInt8.isAlphanum := either isAlpha isDigit
 
 inductive Token where
   | lParen
