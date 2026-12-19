@@ -48,16 +48,16 @@ def isGatherByte : UInt8 → Bool :=
 def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := l.advanceWhileByte isGatherByte
   let len := pastEnd.index - l.index
-  if len == 0 then none else l.take len -- guard
+  if len == 0 then none else l.take len -- XXX guard
 
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
-  if Decimal.isIntStartByte start then -- guard
+  if Decimal.isIntStartByte start then -- XXX guard
     if Decimal.isValidInt lexeme then some (.integer (Decimal.parseInt lexeme)) else none
   else
     if CIdentifier.isValid lexeme then some (.identifier lexeme) else none
 
 def parse (l : Cursor) (start : UInt8) : Except Error (Token × Cursor) :=
-  match gatherAtom l with -- ok_or_else bind ok_or_else
+  match gatherAtom l with -- XXX ok_or_else bind ok_or_else
   | none => throw (.unrecognizedChar start)
   | some (lexeme, pastEnd) =>
     match toToken? start lexeme with
@@ -73,7 +73,7 @@ partial def skipTrivia (l : Cursor) : Cursor :=
 
 def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   let endCursor := l.advance.advanceWhileByte (· != '"')
-  if endCursor.atEnd then -- guard
+  if endCursor.atEnd then -- XXX guard
     throw (.unterminatedString l.index)
   else
     let l := l.advance
