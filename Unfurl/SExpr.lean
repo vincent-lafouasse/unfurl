@@ -22,6 +22,11 @@ def get? : Option UInt8 := if l.eof then none else l.source.get! l.index
 
 def peek? : Option UInt8 := l.advance.get?
 
+partial def advanceWhile (l : Lexer) (pred : UInt8 → Bool) :=
+  match l.get?.map pred with
+  | .some _ => l.advance.advanceWhile pred
+  | .none => l
+
 end Lexer
 
 inductive Token where
