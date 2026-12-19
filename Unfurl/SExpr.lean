@@ -113,6 +113,12 @@ def isValidNat (s : ByteSlice) : Bool :=
   let hasNonDigit := s.any (Combinator.not UInt8.isDigit)
   not (badLeadingZero || hasNonDigit)
 
+def isValidInt (s : ByteSlice) : Bool :=
+  match s.front?.map Char.ofUInt8 with
+  | .none => false
+  | .some '-' => isValidNat (s.slice 1)
+  | .some _ => isValidNat s
+
 def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
   match gatherAtom l with
   | .none => throw (.unrecognizedChar start)
