@@ -21,20 +21,20 @@ def advance : Lexer := if l.eof then l else { l with index := l.index + 1 }
 
 def get? : Option UInt8 := l.source.get? l.index
 
-partial def lookingAtS (l : Lexer) (s : String.Slice) : Bool :=
+partial def lookingAtString (l : Lexer) (s : String.Slice) : Bool :=
   match l.get?, s.front? with
-  | .some c1, .some c2 => c2 == c1 && l.advance.lookingAtS (s.drop 1)
+  | .some c1, .some c2 => c2 == c1 && l.advance.lookingAtString (s.drop 1)
   | .none, .some _ => false
   | _, .none => true
 
-def peekingAtS (l : Lexer) (s : String.Slice) : Bool :=
-  l.advance.lookingAtS s
+def peekingAtString (l : Lexer) (s : String.Slice) : Bool :=
+  l.advance.lookingAtString s
 
-def lookingAtC (l : Lexer) (c : Char) : Bool :=
+def lookingAtChar (l : Lexer) (c : Char) : Bool :=
   l.get?.filter (λ x => x == c) |>.isSome
 
-def peekingatC (l : Lexer) (c : Char) : Bool :=
-  l.advance.lookingAtC c
+def peekingAtC (l : Lexer) (c : Char) : Bool :=
+  l.advance.lookingAtChar c
 
 def peek? : Option UInt8 := l.advance.get?
 
@@ -122,9 +122,9 @@ def skipWhitespace (l : Lexer) := l.advanceWhile UInt8.isWhiteSpace
 def skipToColumn1 (l : Lexer) := l.advanceWhile (λ c => c != '\n')
 
 partial def skipTrivia (l : Lexer) : Lexer :=
-  let l := if l.lookingAtC ';' then l.skipToColumn1 else l
+  let l := if l.lookingAtChar ';' then l.skipToColumn1 else l
   let l := l.skipWhitespace
-  if l.lookingAtC ';' then l.skipTrivia else l
+  if l.lookingAtChar ';' then l.skipTrivia else l
 
 def parseString (l : Lexer) : Except LexError (Lexer × Token) := do
   sorry
