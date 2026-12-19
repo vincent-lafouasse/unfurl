@@ -64,10 +64,10 @@ def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
 
 def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) :=
   (gatherAtom l)
-    |>.okOrElse (.unrecognizedChar start)
+    |>.okOr (.unrecognizedChar start)
     |>.bind λ (lexeme, pastEnd) =>
       (toToken? start lexeme)
-        |>.okOrElse (.malformedAtom lexeme)
+        |>.okOr (.malformedAtom lexeme)
         |>.map λ token => (token, pastEnd)
 
 end Atom
