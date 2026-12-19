@@ -79,6 +79,17 @@ def gather (l : Lexer) : Option (Lexer × ByteSlice) :=
   let len := pastEndLexer.index - l.index
   if len == 0 then none else l.take len
 
+def charInIdentStartSet :=
+  either UInt8.isAlpha (λ c => c == '_')
+
+def charInIdentSet :=
+  either charInIdentStartSet UInt8.isDigit
+
+def isValidIdentifier (s : ByteSlice) : Bool :=
+  let startOk := s.front?.filter charInIdentStartSet |>.isSome
+  let restOk := s.foldl (λ acc b => acc && charInIdentSet b) true
+  startOk && restOk
+
 end Atom
 
 def atomC? (c : Char) : Bool :=
