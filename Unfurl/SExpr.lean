@@ -100,11 +100,13 @@ def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
 
 end Atom
 
-def Lexer.skipWhitespace (l : Lexer) := l.advanceWhile UInt8.isWhiteSpace
+namespace Lexer
 
-def Lexer.skipTrivia (l : Lexer) : Lexer := l.skipWhitespace
+def skipWhitespace (l : Lexer) := l.advanceWhile UInt8.isWhiteSpace
 
-def Lexer.nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
+def skipTrivia (l : Lexer) : Lexer := l.skipWhitespace
+
+def nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   let l := l.skipTrivia
   let some c := l.get? | return (l, .eof)
   let c_coe : Char := c
@@ -112,5 +114,7 @@ def Lexer.nextToken (l : Lexer) : Except LexError (Lexer × Token) := do
   | '(' => pure (l.advance, .lParen)
   | ')' => pure (l.advance, .rParen)
   | _ => Atom.parse l c
+
+end Lexer
 
 end SExpr
