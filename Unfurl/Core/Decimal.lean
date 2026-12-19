@@ -8,7 +8,7 @@ import Unfurl.Core.Combinator
 namespace Decimal
 
 public def isValidNat (s : ByteSlice) : Bool :=
-  let badLeadingZero := s.size > 1 && s.front? == some '0'.toUInt8
+  let badLeadingZero := s.size > 1 && s.startsWith "0"
   let hasNonDigit := s.any (Combinator.not UInt8.isDigit)
   s.size != 0 && not (badLeadingZero || hasNonDigit)
 
@@ -25,10 +25,10 @@ public def parseNat (s : ByteSlice) : Nat :=
   ByteSlice.foldl (λ acc byte => 10 * acc + fromAscii byte) 0 s
 
 public def parseInt (s : ByteSlice) : Int :=
-  let (sign, s) := if s.front? == some '-'.toUInt8 then (-1, s.popFront) else (1, s)
+  let (sign, s) := if s.startsWith "-" then (-1, s.popFront) else (1, s)
   sign * parseNat s
 
 public def isIntStartByte (c : UInt8) :=
-  UInt8.isDigit c || c == '-'.toUInt8
+  UInt8.isDigit c || '-' == c
 
 end Decimal
