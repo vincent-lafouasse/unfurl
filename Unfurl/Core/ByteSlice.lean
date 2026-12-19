@@ -3,7 +3,7 @@ module
 public import Std.Data.ByteSlice
 
 import Base.Combinator
-import Base.Option
+import Base.Bool
 import Base.String
 
 public import Unfurl.Core.Ascii
@@ -20,7 +20,7 @@ public def popFront (s : ByteSlice) :=
   ByteSlice.slice s 1
 
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
-  Option.guardCondLazy (i < s.size) λ () => s[i]!
+  Bool.then (i < s.size) λ () => s[i]!
 
 public def front? (s : ByteSlice) :=
   s[0]?
