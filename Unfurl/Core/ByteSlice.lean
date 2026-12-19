@@ -42,7 +42,7 @@ private partial def coTraverse (s : ByteSlice) (str : String.Slice) : Option Tra
     then (s.slice 1).coTraverse (str.drop 1)
     else some ⟨.some s, .some str⟩
 
-public partial def startsWith (s : ByteSlice) (str : String.Slice) : Bool :=
+public def startsWith (s : ByteSlice) (str : String.Slice) : Bool :=
   match s.coTraverse str with
   | .some ⟨.some _, .none⟩ => true
   | _ => false

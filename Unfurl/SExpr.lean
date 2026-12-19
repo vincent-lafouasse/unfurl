@@ -27,7 +27,7 @@ def take (l : Lexer) (n : Nat) : Lexer × ByteSlice :=
 
 def get? : Option UInt8 := l.source.get? l.index
 
-partial def lookingAtString (l : Lexer) (s : String.Slice) : Bool :=
+def lookingAtString (l : Lexer) (s : String.Slice) : Bool :=
   (l.source.slice l.index).startsWith s
 
 def peekingAtString (l : Lexer) (s : String.Slice) : Bool :=
