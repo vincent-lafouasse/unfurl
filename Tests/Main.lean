@@ -20,7 +20,16 @@ def byteSliceRun : IO UInt32 := do
     let () ← IO.println s!"ByteSlice failures: {failures}"
     pure 1
 
+def lexerBasicRun : IO UInt32 := do
+  let failures := LexerTest.Basic.testLexerBasicFailures
+  if failures.isEmpty then pure 0
+  else
+    let () ← IO.println s!"Lexer basic failures: {failures}"
+    pure 1
+
 public def main : IO UInt32 := do
   let byteSlice ← byteSliceRun
   if byteSlice != 0 then return byteSlice
+  let lexerBasic ← lexerBasicRun
+  if lexerBasic != 0 then return lexerBasic
   lexerRunSuite

@@ -7,9 +7,96 @@ public import Tests.Infra.TestSuite
 
 namespace LexerTest
 
-namespace Lexer
+namespace Basic
 
-end Lexer
+open SExpr
+
+def abc : ByteSlice :=
+  ByteArray.mk #[97, 98, 99] |>.toByteSlice
+
+def bc : ByteSlice :=
+  ByteArray.mk #[98, 99] |>.toByteSlice
+
+def ab : ByteSlice :=
+  ByteArray.mk #[97, 98] |>.toByteSlice
+
+def emptySlice : ByteSlice :=
+  ByteArray.empty.toByteSlice
+
+-- "xabc" sliced to "abc": the slice does not start at 0 in its array
+def offsetAbc : ByteSlice :=
+  ByteArray.mk #[120, 97, 98, 99] |>.toByteSlice 1
+
+def lexer : Lexer :=
+  Lexer.new abc
+
+def emptyLexer : Lexer :=
+  Lexer.new emptySlice
+
+def offsetLexer : Lexer :=
+  Lexer.new offsetAbc
+
+def tests : Array Bool :=
+  #[
+    -- eof
+    emptyLexer.eof,
+    not lexer.eof,
+    not lexer.advance.advance.eof,
+    lexer.advance.advance.advance.eof,
+    -- get?
+    lexer.get? == .some 97,
+    lexer.advance.get? == .some 98,
+    lexer.advance.advance.get? == .some 99,
+    lexer.advance.advance.advance.get? == .none,
+    emptyLexer.get? == .none,
+    -- peek?
+    lexer.peek? == .some 98,
+    lexer.advance.peek? == .some 99,
+    lexer.advance.advance.peek? == .none,
+    emptyLexer.peek? == .none,
+    -- peek? does not move
+    lexer.peek? == lexer.peek?,
+    -- advance stops at eof
+    emptyLexer.advance == emptyLexer,
+    lexer.advance.advance.advance.advance == lexer.advance.advance.advance,
+    -- advanceWhile
+    lexer.advanceWhile (λ _ => false) == lexer,
+    lexer.advanceWhile (· == 97) == lexer.advance,
+    lexer.advanceWhile (· != 99) == lexer.advance.advance,
+    lexer.advanceWhile (λ _ => true) == lexer.advance.advance.advance,
+    emptyLexer.advanceWhile (λ _ => true) == emptyLexer,
+    -- skip
+    lexer.skip 0 == lexer,
+    lexer.skip 1 == lexer.advance,
+    lexer.skip 2 == lexer.advance.advance,
+    (lexer.skip 3).eof,
+    lexer.skip 5 == lexer.skip 3,
+    emptyLexer.skip 2 == emptyLexer,
+    -- take
+    (lexer.take 0).2 == emptySlice,
+    (lexer.take 0).1 == lexer,
+    (lexer.take 2).2 == ab,
+    (lexer.take 2).1 == lexer.skip 2,
+    (lexer.advance.take 2).2 == bc,
+    (lexer.take 3).2 == abc,
+    (lexer.take 5).2 == abc,
+    (lexer.take 5).1 == lexer.skip 3,
+    (lexer.advance.take 5).2 == bc,
+    (emptyLexer.take 2).2 == emptySlice,
+    -- slice not starting at 0
+    offsetLexer.get? == .some 97,
+    offsetLexer.peek? == .some 98,
+    (offsetLexer.take 3).2 == abc,
+    (offsetLexer.advance.take 2).2 == bc,
+    (offsetLexer.skip 3).eof,
+  ]
+
+def testLexerBasicFailures : Array Nat :=
+  let failures := Array.filter (λ (passed, _) => not passed) (Array.zipIdx tests)
+  let (_, indices) := Array.unzip failures
+  indices
+
+end Basic
 
 open SExpr
 
