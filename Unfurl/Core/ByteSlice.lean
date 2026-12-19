@@ -23,6 +23,9 @@ public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s 
   | .none => init
   | .some b => foldl f (f init b) (s.slice 1)
 
+public def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
+  foldl (λ acc x => acc || pred x) false s
+
 public instance : ToString ByteSlice where
   toString s := foldl (λ acc byte => acc.push (Char.ofUInt8 byte)) "" s
 
