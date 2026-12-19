@@ -24,7 +24,7 @@ public def popFront (s : ByteSlice) :=
 
 @[inline]
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
-  Bool.then (i < s.size) λ () => s[i]!
+  (i.blt s.size).then λ () => s[i]!
 
 @[inline]
 public def front? (s : ByteSlice) :=

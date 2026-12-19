@@ -3,14 +3,14 @@ module
 public import Base.Thunk
 
 @[inline]
-public def Bool.thenSome (cond : Bool) (val : α) : Option α :=
+public def Bool.thenSome (val : α) (cond : Bool) : Option α :=
   if cond then
     .some val
   else
     .none
 
 @[inline]
-public def Bool.then (cond : Bool) (f : Thunk α) : Option α :=
+public def Bool.then (f : Thunk α) (cond : Bool) : Option α :=
   if cond then
     .some f.get
   else
