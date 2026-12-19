@@ -1,4 +1,4 @@
 module
 
-instance {α : Type} : Coe (Unit → α) (Thunk α) where
+public instance {α : Type} : Coe (Unit → α) (Thunk α) where
   coe := Thunk.mk
