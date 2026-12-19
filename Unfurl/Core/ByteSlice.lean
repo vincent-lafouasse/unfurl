@@ -2,9 +2,11 @@ module
 
 public import Std.Data.ByteSlice
 
-public import Unfurl.Core.Ascii
-import Base.String
 import Base.Combinator
+import Base.Option
+import Base.String
+
+public import Unfurl.Core.Ascii
 
 namespace ByteSlice
 
@@ -17,9 +19,8 @@ public def pop (s : ByteSlice) :=
 public def popFront (s : ByteSlice) :=
   ByteSlice.slice s 1
 
--- XXX Option.guardLazy
 public def get? (s : ByteSlice) (i : Nat) : Option UInt8 :=
-  if i >= s.size then none else s[i]!
+  Option.guardCondLazy (i < s.size) λ () => s[i]!
 
 public def front? (s : ByteSlice) :=
   s[0]?
