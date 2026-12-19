@@ -108,6 +108,10 @@ def isValidIdentifier (s : ByteSlice) : Bool :=
   let restOk := s.foldl (λ acc b => acc && charInIdentSet b) true
   startOk && restOk
 
+def isValidNat (s : ByteSlice) : Bool :=
+  let badLeadingZero := s.size > 1 && s.front? == some '0'.toUInt8
+  sorry
+
 def parse (l : Lexer) (start : UInt8) : Except LexError (Lexer × Token) :=
   match gatherAtom l with
   | .none => throw (.unrecognizedChar start)
