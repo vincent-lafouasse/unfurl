@@ -27,6 +27,7 @@ namespace SExpr
 structure Lexer where
   source : ByteSlice
   index : Nat
+  deriving BEq
 
 namespace Lexer
 
