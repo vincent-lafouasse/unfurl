@@ -14,7 +14,7 @@ public def isBodyByte :=
   Combinator.either isStartByte UInt8.isDigit
 
 public def isValid (s : ByteSlice) : Bool :=
-  let startOk := s.front?.filter isStartByte |>.isSome
+  let startOk := s.front?.any isStartByte
   let restOk := s.foldl (λ acc b => acc && isBodyByte b) true
   startOk && restOk
 

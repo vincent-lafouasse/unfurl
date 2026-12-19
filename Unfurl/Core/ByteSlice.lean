@@ -2,14 +2,8 @@ module
 
 public import Std.Data.ByteSlice
 
-import Unfurl.Core.Ascii
+public import Unfurl.Core.Ascii
 import Unfurl.Core.String
-
-public def ByteArray.ofString (str : String) : Option ByteArray :=
-  if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none
-
-public def ByteArray.contains (a : ByteArray) (b : UInt8) : Bool :=
-  a.findIdx? (λ x => x == b) |>.isSome
 
 namespace ByteSlice
 
@@ -58,9 +52,15 @@ public def isString (s : ByteSlice) (str : String.Slice) : Bool :=
   s.coTraverse str |>.isNone
 
 public instance : ToString ByteSlice where
-  toString s := foldl (λ acc byte => acc.push (Char.ofUInt8 byte)) "" s
+  toString s := foldl (λ acc byte => acc.push byte) "" s
 
 public instance : Coe ByteArray ByteSlice where
   coe := ByteArray.toByteSlice
+
+public def ByteArray.ofString (str : String) : Option ByteArray :=
+  if str.all (λ (c : Char) => c.toNat < 128) then some str.toUTF8 else none
+
+public def ByteArray.contains (a : ByteArray) (b : UInt8) : Bool :=
+  a.toByteSlice.any (· == b)
 
 end ByteSlice
