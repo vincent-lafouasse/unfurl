@@ -55,8 +55,12 @@ def tests : Array Bool :=
     lexer.advance.peek? == .some 'c'.toUInt8,
     lexer.advance.advance.peek? == .none,
     emptyLexer.peek? == .none,
-    -- peek? does not move
-    lexer.peek? == lexer.peek?,
+    lexer.advance.advance.advance.peek? == .none,
+    -- peek? is advance then get?
+    lexer.peek? == lexer.advance.get?,
+    lexer.advance.peek? == lexer.advance.advance.get?,
+    lexer.advance.advance.peek? == lexer.advance.advance.advance.get?,
+    emptyLexer.peek? == emptyLexer.advance.get?,
     -- advance stops at eof
     emptyLexer.advance == emptyLexer,
     lexer.advance.advance.advance.advance == lexer.advance.advance.advance,
