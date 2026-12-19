@@ -8,8 +8,8 @@ public def Bool.thenSome (cond : Bool) (val : α) : Option α :=
   else
     .none
 
-public def Bool.then (cond : Bool) (body : Thunk α) : Option α :=
+public def Bool.then (cond : Bool) (f : Thunk α) : Option α :=
   if cond then
-    .some body.get
+    .some f.get
   else
     .none
