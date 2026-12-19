@@ -52,14 +52,14 @@ def isGatherByte : UInt8 → Bool :=
 def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := l.advanceWhileByte isGatherByte
   let len := pastEnd.index - l.index
-  (len != 0).then λ () => l.take len
+  (len != 0).thenSome (l.take len)
 
 @[inline]
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
-  if Decimal.isIntStartByte start then -- XXX guard
-    if Decimal.isValidInt lexeme then some (.integer (Decimal.parseInt lexeme)) else none
+  if Decimal.isIntStartByte start then
+    Decimal.isValidInt lexeme |>.thenSome (.integer <| Decimal.parseInt lexeme)
   else
-    if CIdentifier.isValid lexeme then some (.identifier lexeme) else none
+    CIdentifier.isValid lexeme |>.thenSome (.identifier lexeme)
 
 def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) :=
   match gatherAtom l with -- XXX ok_or_else bind ok_or_else
