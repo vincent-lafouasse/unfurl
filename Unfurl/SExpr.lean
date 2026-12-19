@@ -58,16 +58,18 @@ def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
 @[inline]
 def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
   if Decimal.isIntStartByte start then
-    Decimal.isValidInt lexeme |>.then λ () => Token.integer <| Decimal.parseInt lexeme
+    Decimal.isValidInt lexeme
+      |>.then λ () => Token.integer <| Decimal.parseInt lexeme
   else
-    CIdentifier.isValid lexeme |>.thenSome (.identifier lexeme)
+    CIdentifier.isValid lexeme
+      |>.thenSome (.identifier lexeme)
 
 def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) :=
   gatherAtom l
     |>.okOr (.unrecognizedChar start)
     |>.bind λ (lexeme, pastEnd) => toToken? start lexeme
-    |>.okOr (.malformedAtom lexeme)
-    |>.map (·, pastEnd)
+      |>.okOr (.malformedAtom lexeme)
+      |>.map (·, pastEnd)
 
 end Atom
 
