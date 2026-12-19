@@ -22,13 +22,13 @@ public def front? (s : ByteSlice) := s.get? 0
 
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=
   match s.front? with
-  | .none => init
-  | .some b => foldl f (f init b) (s.slice 1)
+  | none => init
+  | some b => foldl f (f init b) (s.slice 1)
 
 public partial def any (s : ByteSlice) (pred : UInt8 → Bool) : Bool :=
   match s.front? with
-  | .none => false
-  | .some b => if pred b then true else (s.slice 1).any pred
+  | none => false
+  | some b => if pred b then true else (s.slice 1).any pred
 
 structure TraversalRemainder where
   bytes : Option ByteSlice
@@ -36,17 +36,17 @@ structure TraversalRemainder where
 
 private partial def coTraverse (s : ByteSlice) (str : String.Slice) : Option TraversalRemainder :=
   match s.front?, str.front? with
-  | .none, .none => .none
-  | .none, .some _ => some ⟨.none, .some str⟩
-  | .some _, .none => some ⟨.some s, .none⟩
-  | .some b, .some c =>
+  | none, none => none
+  | none, some _ => some ⟨none, some str⟩
+  | some _, none => some ⟨some s, none⟩
+  | some b, some c =>
     if c == b
     then (s.slice 1).coTraverse (str.drop 1)
-    else some ⟨.some s, .some str⟩
+    else some ⟨some s, some str⟩
 
 public def startsWith (s : ByteSlice) (str : String.Slice) : Bool :=
   match s.coTraverse str with
-  | .some ⟨.some _, .none⟩ | .none => true
+  | some ⟨some _, none⟩ | none => true
   | _ => false
 
 public def isString (s : ByteSlice) (str : String.Slice) : Bool :=

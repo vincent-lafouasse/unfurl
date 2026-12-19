@@ -28,73 +28,73 @@ def emptySlice : ByteSlice :=
 def offsetAbc : ByteSlice :=
   (ByteArray.ofString "xabc").get! |>.toByteSlice 1
 
-def lexer : Lexer :=
-  Lexer.new abc
+def cursor : Cursor :=
+  Cursor.new abc
 
-def emptyLexer : Lexer :=
-  Lexer.new emptySlice
+def emptyCursor : Cursor :=
+  Cursor.new emptySlice
 
-def offsetLexer : Lexer :=
-  Lexer.new offsetAbc
+def offsetCursor : Cursor :=
+  Cursor.new offsetAbc
 
 def tests : Array (String × Bool) :=
   #[
-    -- eof
-    ("eof on empty", emptyLexer.eof),
-    ("not eof at start", not lexer.eof),
-    ("not eof at last byte", not lexer.advance.advance.eof),
-    ("eof past last byte", lexer.advance.advance.advance.eof),
+    -- atEnd
+    ("atEnd on empty", emptyCursor.atEnd),
+    ("not atEnd at start", not cursor.atEnd),
+    ("not atEnd at last byte", not cursor.advance.advance.atEnd),
+    ("atEnd past last byte", cursor.advance.advance.advance.atEnd),
     -- get?
-    ("get? first byte", lexer.get? == .some 'a'.toUInt8),
-    ("get? second byte", lexer.advance.get? == .some 'b'.toUInt8),
-    ("get? last byte", lexer.advance.advance.get? == .some 'c'.toUInt8),
-    ("get? at eof", lexer.advance.advance.advance.get? == .none),
-    ("get? on empty", emptyLexer.get? == .none),
+    ("get? first byte", cursor.get? == .some 'a'.toUInt8),
+    ("get? second byte", cursor.advance.get? == .some 'b'.toUInt8),
+    ("get? last byte", cursor.advance.advance.get? == .some 'c'.toUInt8),
+    ("get? at eof", cursor.advance.advance.advance.get? == .none),
+    ("get? on empty", emptyCursor.get? == .none),
     -- peek?
-    ("peek? from first byte", lexer.peek? == .some 'b'.toUInt8),
-    ("peek? from second byte", lexer.advance.peek? == .some 'c'.toUInt8),
-    ("peek? from last byte", lexer.advance.advance.peek? == .none),
-    ("peek? on empty", emptyLexer.peek? == .none),
-    ("peek? at eof", lexer.advance.advance.advance.peek? == .none),
+    ("peek? from first byte", cursor.peek? == .some 'b'.toUInt8),
+    ("peek? from second byte", cursor.advance.peek? == .some 'c'.toUInt8),
+    ("peek? from last byte", cursor.advance.advance.peek? == .none),
+    ("peek? on empty", emptyCursor.peek? == .none),
+    ("peek? at eof", cursor.advance.advance.advance.peek? == .none),
     -- peek? is advance then get?
-    ("peek? is advance get? at first byte", lexer.peek? == lexer.advance.get?),
-    ("peek? is advance get? at second byte", lexer.advance.peek? == lexer.advance.advance.get?),
+    ("peek? is advance get? at first byte", cursor.peek? == cursor.advance.get?),
+    ("peek? is advance get? at second byte", cursor.advance.peek? == cursor.advance.advance.get?),
     ("peek? is advance get? at last byte",
-      lexer.advance.advance.peek? == lexer.advance.advance.advance.get?),
-    ("peek? is advance get? on empty", emptyLexer.peek? == emptyLexer.advance.get?),
+      cursor.advance.advance.peek? == cursor.advance.advance.advance.get?),
+    ("peek? is advance get? on empty", emptyCursor.peek? == emptyCursor.advance.get?),
     -- advance stops at eof
-    ("advance on empty", emptyLexer.advance == emptyLexer),
-    ("advance at eof", lexer.advance.advance.advance.advance == lexer.advance.advance.advance),
-    -- advanceWhile'
-    ("advanceWhile' never", lexer.advanceWhile' (λ _ => false) == lexer),
-    ("advanceWhile' one byte", lexer.advanceWhile' (· == 'a'.toUInt8) == lexer.advance),
-    ("advanceWhile' two bytes", lexer.advanceWhile' (· != 'c'.toUInt8) == lexer.advance.advance),
-    ("advanceWhile' always", lexer.advanceWhile' (λ _ => true) == lexer.advance.advance.advance),
-    ("advanceWhile' on empty", emptyLexer.advanceWhile' (λ _ => true) == emptyLexer),
+    ("advance on empty", emptyCursor.advance == emptyCursor),
+    ("advance at eof", cursor.advance.advance.advance.advance == cursor.advance.advance.advance),
+    -- advanceWhileByte
+    ("advanceWhileByte never", cursor.advanceWhileByte (λ _ => false) == cursor),
+    ("advanceWhileByte one byte", cursor.advanceWhileByte (· == 'a'.toUInt8) == cursor.advance),
+    ("advanceWhileByte two bytes", cursor.advanceWhileByte (· != 'c'.toUInt8) == cursor.advance.advance),
+    ("advanceWhileByte always", cursor.advanceWhileByte (λ _ => true) == cursor.advance.advance.advance),
+    ("advanceWhileByte on empty", emptyCursor.advanceWhileByte (λ _ => true) == emptyCursor),
     -- skip
-    ("skip 0", lexer.skip 0 == lexer),
-    ("skip 1", lexer.skip 1 == lexer.advance),
-    ("skip 2", lexer.skip 2 == lexer.advance.advance),
-    ("skip all", (lexer.skip 3).eof),
-    ("skip past end", lexer.skip 5 == lexer.skip 3),
-    ("skip on empty", emptyLexer.skip 2 == emptyLexer),
+    ("skip 0", cursor.skip 0 == cursor),
+    ("skip 1", cursor.skip 1 == cursor.advance),
+    ("skip 2", cursor.skip 2 == cursor.advance.advance),
+    ("skip all", (cursor.skip 3).atEnd),
+    ("skip past end", cursor.skip 5 == cursor.skip 3),
+    ("skip on empty", emptyCursor.skip 2 == emptyCursor),
     -- take
-    ("take 0 slice", (lexer.take 0).2 == emptySlice),
-    ("take 0 lexer", (lexer.take 0).1 == lexer),
-    ("take 2 slice", (lexer.take 2).2 == ab),
-    ("take 2 lexer", (lexer.take 2).1 == lexer.skip 2),
-    ("take 2 after advance", (lexer.advance.take 2).2 == bc),
-    ("take all slice", (lexer.take 3).2 == abc),
-    ("take past end slice", (lexer.take 5).2 == abc),
-    ("take past end lexer", (lexer.take 5).1 == lexer.skip 3),
-    ("take past end after advance", (lexer.advance.take 5).2 == bc),
-    ("take on empty", (emptyLexer.take 2).2 == emptySlice),
+    ("take 0 slice", (cursor.take 0).2 == emptySlice),
+    ("take 0 cursor", (cursor.take 0).1 == cursor),
+    ("take 2 slice", (cursor.take 2).2 == ab),
+    ("take 2 cursor", (cursor.take 2).1 == cursor.skip 2),
+    ("take 2 after advance", (cursor.advance.take 2).2 == bc),
+    ("take all slice", (cursor.take 3).2 == abc),
+    ("take past end slice", (cursor.take 5).2 == abc),
+    ("take past end cursor", (cursor.take 5).1 == cursor.skip 3),
+    ("take past end after advance", (cursor.advance.take 5).2 == bc),
+    ("take on empty", (emptyCursor.take 2).2 == emptySlice),
     -- slice not starting at 0
-    ("offset get?", offsetLexer.get? == .some 'a'.toUInt8),
-    ("offset peek?", offsetLexer.peek? == .some 'b'.toUInt8),
-    ("offset take all", (offsetLexer.take 3).2 == abc),
-    ("offset take after advance", (offsetLexer.advance.take 2).2 == bc),
-    ("offset skip all", (offsetLexer.skip 3).eof),
+    ("offset get?", offsetCursor.get? == .some 'a'.toUInt8),
+    ("offset peek?", offsetCursor.peek? == .some 'b'.toUInt8),
+    ("offset take all", (offsetCursor.take 3).2 == abc),
+    ("offset take after advance", (offsetCursor.advance.take 2).2 == bc),
+    ("offset skip all", (offsetCursor.skip 3).atEnd),
   ]
 
 def testLexerBasicFailures : Array String :=
@@ -110,7 +110,7 @@ abbrev Input :=
   String
 
 abbrev Output :=
-  Except LexError Token
+  Except Error Token
 
 abbrev Case :=
   TestSuite.Case Input Output
@@ -123,7 +123,7 @@ def formatFailure (case : Case) (actual : Output) : String :=
     s!"was\n\t{actual}\n"
 
 def run (input : Input) : Output :=
-  Lexer.new input.toUTF8.toByteSlice |> nextToken |> Except.map Prod.snd
+  Cursor.new input.toUTF8.toByteSlice |> nextToken |> Except.map Prod.snd
 
 def slice (s : String) : ByteSlice :=
   (ByteArray.ofString s).get! |>.toByteSlice
@@ -139,10 +139,10 @@ def checker : Checker :=
 
 def cases : List Case :=
   [
-    ⟨"LParen no whitespace", "(", pure .lParen⟩,
-    ⟨"RParen no whitespace", ")", pure .rParen⟩,
-    ⟨"LParen leading whitespace", "   \t\t\t\n\n\n\n(", pure .lParen⟩,
-    ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .rParen⟩,
+    ⟨"LParen no whitespace", "(", pure .leftParen⟩,
+    ⟨"RParen no whitespace", ")", pure .rightParen⟩,
+    ⟨"LParen leading whitespace", "   \t\t\t\n\n\n\n(", pure .leftParen⟩,
+    ⟨"RParen leading whitespace", "\r\r\r\t\t\t\n\n\n\n)", pure .rightParen⟩,
     ⟨"Identifier no whitespace", "abc", pure (.identifier (slice "abc"))⟩,
     ⟨"Identifier leading whitespace", "  \t\n abc", pure (.identifier (slice "abc"))⟩,
     ⟨"Identifier single letter", "x", pure (.identifier (slice "x"))⟩,
@@ -170,7 +170,7 @@ def cases : List Case :=
     ⟨"Error DEL", "\x7f", .error (.unrecognizedChar '\x7f')⟩,
     ⟨"Error control char leading whitespace", "  \t\n \x01", .error (.unrecognizedChar '\x01')⟩,
     ⟨"Error control char before valid token", "\x01(", .error (.unrecognizedChar '\x01')⟩,
-    ⟨"Comment before token", "; comment\n(", pure .lParen⟩,
+    ⟨"Comment before token", "; comment\n(", pure .leftParen⟩,
     ⟨"Comment only", "; only a comment", pure .eof⟩,
     ⟨"Comment only with newline", "; only a comment\n", pure .eof⟩,
     ⟨"Several comment lines", "; a\n; b\n  abc", pure (.identifier (slice "abc"))⟩,
@@ -206,18 +206,18 @@ abbrev Input :=
   String
 
 abbrev Output :=
-  Except LexError (List Token)
+  Except Error (List Token)
 
 abbrev Case :=
   TestSuite.Case Input Output
 
-partial def tokenize (l : Lexer) (acc : Array Token) : Except LexError (List Token) := do
+partial def tokenize (l : Cursor) (acc : Array Token) : Except Error (List Token) := do
   let (l, tok) ← nextToken l
   let acc := acc.push tok
   if tok == .eof then pure acc.toList else tokenize l acc
 
 def run (input : Input) : Output :=
-  tokenize (Lexer.new input.toUTF8.toByteSlice) #[]
+  tokenize (Cursor.new input.toUTF8.toByteSlice) #[]
 
 def report (case : Case) (actual : Output) : String :=
   s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
@@ -240,24 +240,24 @@ def cases : List Case :=
     -- structure
     ⟨"Empty", "", pure [.eof]⟩,
     ⟨"Whitespace only", " \t\r\n ", pure [.eof]⟩,
-    ⟨"Parens", "()", pure [.lParen, .rParen, .eof]⟩,
-    ⟨"Nested parens", "((()))", pure [.lParen, .lParen, .lParen, .rParen, .rParen, .rParen, .eof]⟩,
-    ⟨"List of identifiers", "(a b c)", pure [.lParen, ident "a", ident "b", ident "c", .rParen, .eof]⟩,
+    ⟨"Parens", "()", pure [.leftParen, .rightParen, .eof]⟩,
+    ⟨"Nested parens", "((()))", pure [.leftParen, .leftParen, .leftParen, .rightParen, .rightParen, .rightParen, .eof]⟩,
+    ⟨"List of identifiers", "(a b c)", pure [.leftParen, ident "a", ident "b", ident "c", .rightParen, .eof]⟩,
     ⟨"Nested lists", "((a) (b c))",
-      pure [.lParen, .lParen, ident "a", .rParen, .lParen, ident "b", ident "c", .rParen, .rParen, .eof]⟩,
+      pure [.leftParen, .leftParen, ident "a", .rightParen, .leftParen, ident "b", ident "c", .rightParen, .rightParen, .eof]⟩,
     ⟨"Mixed atoms", "(foo 123 -4 \"bar\")",
-      pure [.lParen, ident "foo", .integer 123, .integer (-4), str "bar", .rParen, .eof]⟩,
+      pure [.leftParen, ident "foo", .integer 123, .integer (-4), str "bar", .rightParen, .eof]⟩,
     ⟨"No whitespace around parens", "(a)(b)",
-      pure [.lParen, ident "a", .rParen, .lParen, ident "b", .rParen, .eof]⟩,
-    ⟨"Parens around integer", "(-5)", pure [.lParen, .integer (-5), .rParen, .eof]⟩,
-    ⟨"Parens around string", "(\"x\")", pure [.lParen, str "x", .rParen, .eof]⟩,
-    ⟨"Parens around empty string", "(\"\")", pure [.lParen, str "", .rParen, .eof]⟩,
+      pure [.leftParen, ident "a", .rightParen, .leftParen, ident "b", .rightParen, .eof]⟩,
+    ⟨"Parens around integer", "(-5)", pure [.leftParen, .integer (-5), .rightParen, .eof]⟩,
+    ⟨"Parens around string", "(\"x\")", pure [.leftParen, str "x", .rightParen, .eof]⟩,
+    ⟨"Parens around empty string", "(\"\")", pure [.leftParen, str "", .rightParen, .eof]⟩,
     ⟨"Mixed whitespace between tokens", "a\t\r\nb", pure [ident "a", ident "b", .eof]⟩,
     ⟨"Trailing whitespace", "a  \n", pure [ident "a", .eof]⟩,
     -- identifiers and integers
     ⟨"Identifier with underscores", "_a_b", pure [ident "_a_b", .eof]⟩,
     ⟨"Integers in list", "(0 -1 10 -10)",
-      pure [.lParen, .integer 0, .integer (-1), .integer 10, .integer (-10), .rParen, .eof]⟩,
+      pure [.leftParen, .integer 0, .integer (-1), .integer 10, .integer (-10), .rightParen, .eof]⟩,
     ⟨"Large integer", "123456789012345678901234567890",
       pure [.integer 123456789012345678901234567890, .eof]⟩,
     ⟨"Error hyphen in identifier", "a-b", .error (.malformedAtom (slice "a-b"))⟩,
@@ -266,15 +266,15 @@ def cases : List Case :=
     ⟨"Error double hyphen", "--out", .error (.malformedAtom (slice "--out"))⟩,
     ⟨"Error hyphenated identifier in list", "(foo-bar)", .error (.malformedAtom (slice "foo-bar"))⟩,
     -- comments
-    ⟨"Comment between tokens", "(a ; c\n b)", pure [.lParen, ident "a", ident "b", .rParen, .eof]⟩,
+    ⟨"Comment between tokens", "(a ; c\n b)", pure [.leftParen, ident "a", ident "b", .rightParen, .eof]⟩,
     ⟨"Comment at end without newline", "a ; c", pure [ident "a", .eof]⟩,
     ⟨"Comment directly after identifier", "abc;c\ndef", pure [ident "abc", ident "def", .eof]⟩,
     ⟨"Comment directly after integer", "12;c\n34", pure [.integer 12, .integer 34, .eof]⟩,
-    ⟨"Comment directly after paren", "(;c\n)", pure [.lParen, .rParen, .eof]⟩,
+    ⟨"Comment directly after paren", "(;c\n)", pure [.leftParen, .rightParen, .eof]⟩,
     ⟨"Comment directly after string", "\"a\";c", pure [str "a", .eof]⟩,
     ⟨"Consecutive comments", "; a\n;b\n;c\nx", pure [ident "x", .eof]⟩,
     ⟨"Comment containing quote", "; \"\nx", pure [ident "x", .eof]⟩,
-    ⟨"Comment containing parens", "; (\nx)", pure [ident "x", .rParen, .eof]⟩,
+    ⟨"Comment containing parens", "; (\nx)", pure [ident "x", .rightParen, .eof]⟩,
     -- strings
     ⟨"Consecutive strings", "\"a\" \"b\"", pure [str "a", str "b", .eof]⟩,
     ⟨"Semicolon inside string", "\"a;b\" c", pure [str "a;b", ident "c", .eof]⟩,

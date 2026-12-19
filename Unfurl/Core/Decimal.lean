@@ -14,9 +14,9 @@ public def isValidNat (s : ByteSlice) : Bool :=
 
 public def isValidInt (s : ByteSlice) : Bool :=
   match s.front?.map Char.ofUInt8 with
-  | .none => false
-  | .some '-' => not (s.isString "-0") && isValidNat (s.slice 1)
-  | .some _ => isValidNat s
+  | none => false
+  | some '-' => not (s.isString "-0") && isValidNat (s.slice 1)
+  | some _ => isValidNat s
 
 -- ideally i would pass a proof that it's valid but error path should be
 -- unreachable so it's fine

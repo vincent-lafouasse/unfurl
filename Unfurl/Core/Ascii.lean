@@ -5,7 +5,7 @@ import Unfurl.Core.Combinator
 public instance : Coe UInt8 Char where
   coe := Char.ofUInt8
 
-public def UInt8.isWhiteSpace := Char.isWhitespace ∘ Char.ofUInt8
+public def UInt8.isWhitespace := Char.isWhitespace ∘ Char.ofUInt8
 
 public def UInt8.isDigit := Char.isDigit ∘ Char.ofUInt8
 

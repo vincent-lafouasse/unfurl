@@ -7,15 +7,15 @@ import Unfurl.Core.Combinator
 
 namespace CIdentifier
 
-public def charInIdentStartSet :=
+public def isStartByte :=
   Combinator.either UInt8.isAlpha (λ c => c == '_')
 
-public def charInIdentSet :=
-  Combinator.either charInIdentStartSet UInt8.isDigit
+public def isBodyByte :=
+  Combinator.either isStartByte UInt8.isDigit
 
-public def isValidIdentifier (s : ByteSlice) : Bool :=
-  let startOk := s.front?.filter charInIdentStartSet |>.isSome
-  let restOk := s.foldl (λ acc b => acc && charInIdentSet b) true
+public def isValid (s : ByteSlice) : Bool :=
+  let startOk := s.front?.filter isStartByte |>.isSome
+  let restOk := s.foldl (λ acc b => acc && isBodyByte b) true
   startOk && restOk
 
 end CIdentifier

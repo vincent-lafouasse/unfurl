@@ -1,6 +1,6 @@
 module
 
-public import Unfurl.Core.Lexer
+public import Unfurl.Core.Cursor
 
 namespace Escape
 
@@ -14,8 +14,8 @@ public def isSimpleEscape (b : UInt8) : Bool :=
 public def isHexDigit (b : UInt8) : Bool :=
   sorry
 
--- l is at the backslash; on success, the returned lexer is past the escape
-public def validate (l : Lexer) : Except Error Lexer :=
+-- l is at the backslash; on success, the returned cursor is past the escape
+public def validate (l : Cursor) : Except Error Cursor :=
   sorry
 
 end Escape
