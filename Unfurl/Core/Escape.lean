@@ -111,7 +111,7 @@ public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
 @[inline]
 public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
   let nibble := nibble &&& 0x0f
-  if nibble < 10 then ascii0 + nibble else asciiA + nibble - 10
+  if nibble < 10 then ascii0 + nibble else 'a'.toUInt8 + nibble - 10
 
 def terminates := Combinator.either (· == '\n') (· == '"')
 
@@ -138,6 +138,10 @@ public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
 
 -- @[inline]
 public def render (byte : UInt8) : String :=
-  sorry
+  if let some letter := letterOfByte? byte then
+    s!"\\{letter}"
+  else
+    let (msn, lsn) := (byte / 16, byte % 16)
+    s!"\\x{hexDigitOfNibble msn}{hexDigitOfNibble lsn}"
 
 end Escape
