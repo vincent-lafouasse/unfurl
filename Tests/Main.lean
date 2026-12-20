@@ -45,7 +45,11 @@ def escapeRunSuite : IO UInt32 := do
   let outcomes := checkSuite EscapeTest.suite
   let summary ← present outcomes
   let () ← IO.println s!"Escape parse tests: {summary.passed}/{summary.total}"
-  let exit := if summary.ok && failures.isEmpty then 0 else 1
+  let renderFailures := EscapeTest.renderFailures ()
+  let () ← renderFailures.forM IO.println
+  let renderTotal := EscapeTest.renderTests () |>.length
+  let () ← IO.println s!"Escape render tests: {renderTotal - renderFailures.length}/{renderTotal}"
+  let exit := if summary.ok && failures.isEmpty && renderFailures.isEmpty then 0 else 1
   pure exit
 
 public def main : IO UInt32 :=

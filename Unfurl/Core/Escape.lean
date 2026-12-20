@@ -139,9 +139,10 @@ public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
 -- @[inline]
 public def render (byte : UInt8) : String :=
   if let some letter := letterOfByte? byte then
+    let letter := Char.ofUInt8 letter
     s!"\\{letter}"
   else
-    let (msn, lsn) := (byte / 16, byte % 16)
-    s!"\\x{hexDigitOfNibble msn}{hexDigitOfNibble lsn}"
+    let digits := [byte / 16, byte % 16] |>.map hexDigitOfNibble |>.map Char.ofUInt8
+    s!"\\x{digits[0]!}{digits[1]!}"
 
 end Escape
