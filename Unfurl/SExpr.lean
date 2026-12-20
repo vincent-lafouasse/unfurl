@@ -13,6 +13,7 @@ inductive Token where
   | identifier (ident : ByteSlice)
   | string (s : ByteSlice)
   | integer (i : Int)
+  | unsigned (n : Nat)
   | eof
   deriving BEq
 
@@ -24,11 +25,14 @@ instance : ToString Token where
     | .identifier id => s!"Identifier({id})"
     | .string s => s!"String({s})"
     | .integer i => s!"Integer({i})"
+    | .unsigned n => s!"Unsigned({n})"
     | .eof => "Eof"
 
 inductive Error where
   | unrecognizedChar (c : Char)
+  | malformedCharacter (byte : UInt8)
   | malformedAtom (lexeme : ByteSlice)
+  | malformedUnsigned (lexeme : ByteSlice)
   | unterminatedString (opening : Nat)
   | invalidEscape (lexeme : ByteSlice)
   | unterminatedEscape (lexeme : ByteSlice)
@@ -38,7 +42,9 @@ instance : ToString Error where
   toString err :=
     match err with
     | .unrecognizedChar c => s!"UnrecognizedChar({c})"
+    | .malformedCharacter byte => s!"MalformedCharacter(0x{String.ofList (Nat.toDigits 16 byte.toNat)})"
     | .malformedAtom lexeme => s!"MalformedAtom({lexeme})"
+    | .malformedUnsigned lexeme => s!"MalformedUnsigned({lexeme})"
     | .unterminatedString pos => s!"UnterminatedString({pos})"
     | .invalidEscape lexeme => s!"InvalidEscape({lexeme})"
     | .unterminatedEscape lexeme => s!"UnterminatedEscape({lexeme})"
