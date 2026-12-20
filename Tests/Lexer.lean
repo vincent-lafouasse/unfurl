@@ -308,9 +308,9 @@ def cases : List Case :=
     ⟨"Hex escape DEL", "\"\\x7f\"", pure [str "\\x7f", .eof]⟩,
     ⟨"Hex escapes in sequence", "\"\\x41\\x42\"", pure [str "\\x41\\x42", .eof]⟩,
     ⟨"Hex escape followed by digit", "\"\\x412\"", pure [str "\\x412", .eof]⟩,
-    ⟨"Error hex escape bad first digit", "\"\\xg0\"", .error (.invalidEscape (slice "\\xg0"))⟩,
+    ⟨"Error hex escape bad first digit", "\"\\xg0\"", .error (.invalidEscape (slice "\\xg"))⟩,
     ⟨"Error hex escape bad second digit", "\"\\x0g\"", .error (.invalidEscape (slice "\\x0g"))⟩,
-    ⟨"Error hex escape space", "\"\\x 1\"", .error (.invalidEscape (slice "\\x 1"))⟩,
+    ⟨"Error hex escape space", "\"\\x 1\"", .error (.invalidEscape (slice "\\x "))⟩,
     -- escapes cut short by the closing quote, a newline, or eof
     ⟨"Error hex escape one digit then quote", "\"\\x1\"", .error (.unterminatedEscape (slice "\\x1"))⟩,
     ⟨"Error hex escape no digits then quote", "\"\\x\"", .error (.unterminatedEscape (slice "\\x"))⟩,
