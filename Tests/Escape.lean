@@ -10,6 +10,17 @@ namespace EscapeTest
 
 open Escape
 
+def hexByte (b : UInt8) : String :=
+  let digit (n : UInt8) := "0123456789ABCDEF".toList[n.toNat]!
+  String.ofList ['<', digit (b >>> 4), digit (b &&& 0x0f), '>']
+
+def render (bs : List UInt8) : String :=
+  let one (b : UInt8) := if 0x20 < b && b < 0x7f then (Char.ofUInt8 b).toString else hexByte b
+  "`" ++ String.join (bs.map one) ++ "`"
+
+def renderByte (b : UInt8) : String :=
+  render [b]
+
 instance : BEq Error where
   beq
     | .invalid a, .invalid b => a == b
@@ -18,8 +29,8 @@ instance : BEq Error where
 
 instance : ToString Error where
   toString
-    | .invalid lexeme => s!"invalid {lexeme}"
-    | .unterminated lexeme => s!"unterminated {lexeme}"
+    | .invalid lexeme => s!"invalid {render lexeme.toByteArray.toList}"
+    | .unterminated lexeme => s!"unterminated {render lexeme.toByteArray.toList}"
 
 def bytes (s : String) : List UInt8 :=
   s.toUTF8.toList
@@ -69,16 +80,16 @@ def isHexDigit (b : UInt8) : Bool :=
   hexDigits.any (·.fst == b)
 
 def lookupTests : List (String × Bool) :=
-  simpleEscapes.map (λ (l, b) => (s!"byteOfLetter? {l}", byteOfLetter? l == some b)) ++
-  (allBytes.filter (!isLetter ·)).map (λ b => (s!"byteOfLetter? {b} is none", byteOfLetter? b == none)) ++
-  simpleEscapes.map (λ (l, b) => (s!"letterOfByte? {b}", letterOfByte? b == some l)) ++
+  simpleEscapes.map (λ (l, b) => (s!"byteOfLetter? {renderByte l}", byteOfLetter? l == some b)) ++
+  (allBytes.filter (!isLetter ·)).map (λ b => (s!"byteOfLetter? {renderByte b} is none", byteOfLetter? b == none)) ++
+  simpleEscapes.map (λ (l, b) => (s!"letterOfByte? {renderByte b}", letterOfByte? b == some l)) ++
   (allBytes.filter (!isEscapedByte ·)).map
-    (λ b => (s!"letterOfByte? {b} is none", letterOfByte? b == none)) ++
-  allBytes.map (λ b => (s!"letterOfByte? {b} round trips", (letterOfByte? b).bind byteOfLetter? |>.all (· == b))) ++
-  allBytes.map (λ b => (s!"byteOfLetter? {b} round trips", (byteOfLetter? b).bind letterOfByte? |>.all (· == b))) ++
-  hexDigits.map (λ (d, n) => (s!"nibbleOfHexDigit? {d}", nibbleOfHexDigit? d == some n)) ++
+    (λ b => (s!"letterOfByte? {renderByte b} is none", letterOfByte? b == none)) ++
+  allBytes.map (λ b => (s!"letterOfByte? {renderByte b} round trips", (letterOfByte? b).bind byteOfLetter? |>.all (· == b))) ++
+  allBytes.map (λ b => (s!"byteOfLetter? {renderByte b} round trips", (byteOfLetter? b).bind letterOfByte? |>.all (· == b))) ++
+  hexDigits.map (λ (d, n) => (s!"nibbleOfHexDigit? {renderByte d}", nibbleOfHexDigit? d == some n)) ++
   (allBytes.filter (!isHexDigit ·)).map
-    (λ b => (s!"nibbleOfHexDigit? {b} is none", nibbleOfHexDigit? b == none)) ++
+    (λ b => (s!"nibbleOfHexDigit? {renderByte b} is none", nibbleOfHexDigit? b == none)) ++
   (List.range 16).map λ n =>
     (s!"hexDigitOfNibble {n}", hexDigits.lookup (hexDigitOfNibble n.toUInt8) == some n.toUInt8)
 
@@ -102,11 +113,15 @@ def run (input : Input) : Output :=
   let atBackslash := { Cursor.new (ByteArray.mk source.toArray) with index := start }
   parse atBackslash |>.map λ (b, l) => (b, l.index)
 
+def renderOutput : Output → String
+  | .ok (b, i) => s!"ok {hexByte b} at {i}"
+  | .error e => s!"error {e}"
+
 def report (case : Case) (actual : Output) : String :=
   if case.expected == actual then
     s!"{case.name} OK"
   else
-    s!"{case.name}\nfor input\n\t{case.input}\nexpected\n\t{case.expected}\nwas\n\t{actual}\n"
+    s!"{case.name}\nfor input\n\t{render case.input.fst} at {case.input.snd}\nexpected\n\t{renderOutput case.expected}\nwas\n\t{renderOutput actual}\n"
 
 def prefixes : List (List UInt8) :=
   [[], bytes "ab"]
@@ -123,24 +138,24 @@ def once : List (List UInt8 × List UInt8) :=
 def inContext (placements : List (List UInt8 × List UInt8)) (name : String) (escape : List UInt8)
     (expected : Nat → Output) : List Case :=
   placements.map λ (pre, post) =>
-    ⟨s!"{name} after {pre} before {post}", (pre ++ escape ++ post, pre.length), expected pre.length⟩
+    ⟨s!"{name} after {render pre} before {render post}", (pre ++ escape ++ post, pre.length), expected pre.length⟩
 
 def atEof (name : String) (escape : List UInt8) (expected : Output) : List Case :=
-  prefixes.map λ pre => ⟨s!"{name} after {pre} at eof", (pre ++ escape, pre.length), expected⟩
+  prefixes.map λ pre => ⟨s!"{name} after {render pre} at eof", (pre ++ escape, pre.length), expected⟩
 
 def simpleCases : List Case :=
   simpleEscapes.flatMap λ (l, b) =>
-    inContext (if l == byte 'n' then everywhere else once) s!"simple escape {l}" [backslash, l] λ start => .ok (b, start + 2)
+    inContext (if l == byte 'n' then everywhere else once) s!"simple escape {renderByte l}" [backslash, l] λ start => .ok (b, start + 2)
 
 def hexCases : List Case :=
   hexDigits.flatMap λ (hi, h) =>
     hexDigits.flatMap λ (lo, n) =>
-      inContext (if hi == byte '4' && lo == byte '1' then everywhere else once) s!"hex escape {hi} {lo}" [backslash, byte 'x', hi, lo] λ start =>
+      inContext (if hi == byte '4' && lo == byte '1' then everywhere else once) s!"hex escape {renderByte hi} {renderByte lo}" [backslash, byte 'x', hi, lo] λ start =>
         .ok (h * 16 + n, start + 4)
 
 def unknownEscapeCases : List Case :=
   (allBytes.filter λ b => !isLetter b && b != byte 'x' && b != newline).flatMap λ b =>
-    inContext (if b == byte 'q' then everywhere else once) s!"unknown escape {b}" [backslash, b] λ _ => .error (.invalid (lexeme [backslash, b]))
+    inContext (if b == byte 'q' then everywhere else once) s!"unknown escape {renderByte b}" [backslash, b] λ _ => .error (.invalid (lexeme [backslash, b]))
 
 def badHexDigit (b : UInt8) : Bool :=
   !isHexDigit b && b != quote && b != newline
@@ -148,12 +163,12 @@ def badHexDigit (b : UInt8) : Bool :=
 def badFirstHexDigitCases : List Case :=
   (allBytes.filter badHexDigit).flatMap λ b =>
     let escape := [backslash, byte 'x', b, byte '0']
-    inContext (if b == byte 'g' then everywhere else once) s!"bad first hex digit {b}" escape λ _ => .error (.invalid (lexeme escape))
+    inContext (if b == byte 'g' then everywhere else once) s!"bad first hex digit {renderByte b}" escape λ _ => .error (.invalid (lexeme escape))
 
 def badSecondHexDigitCases : List Case :=
   (allBytes.filter badHexDigit).flatMap λ b =>
     let escape := [backslash, byte 'x', byte '0', b]
-    inContext (if b == byte 'g' then everywhere else once) s!"bad second hex digit {b}" escape λ _ =>
+    inContext (if b == byte 'g' then everywhere else once) s!"bad second hex digit {renderByte b}" escape λ _ =>
       .error (.invalid (lexeme escape))
 
 def cutShort (name : String) (escape : List UInt8) : List Case :=
@@ -161,15 +176,15 @@ def cutShort (name : String) (escape : List UInt8) : List Case :=
   atEof s!"{name}" escape expected ++
     prefixes.flatMap λ pre =>
       [quote, newline].map λ cut =>
-        ⟨s!"{name} cut by {cut} after {pre}", (pre ++ escape ++ [cut], pre.length), expected⟩
+        ⟨s!"{name} cut by {renderByte cut} after {render pre}", (pre ++ escape ++ [cut], pre.length), expected⟩
 
 def unterminatedCases : List Case :=
   atEof "backslash" [backslash] (.error (.unterminated (lexeme [backslash]))) ++
     prefixes.map (λ pre =>
-      ⟨s!"backslash newline after {pre}", (pre ++ [backslash, newline], pre.length),
+      ⟨s!"backslash newline after {render pre}", (pre ++ [backslash, newline], pre.length),
         .error (.unterminated (lexeme [backslash]))⟩) ++
     cutShort "hex no digits" [backslash, byte 'x'] ++
-    hexDigits.flatMap λ (d, _) => cutShort s!"hex one digit {d}" [backslash, byte 'x', d]
+    hexDigits.flatMap λ (d, _) => cutShort s!"hex one digit {renderByte d}" [backslash, byte 'x', d]
 
 def cases : List Case :=
   simpleCases ++ hexCases ++ unknownEscapeCases ++ badFirstHexDigitCases ++ badSecondHexDigitCases ++
