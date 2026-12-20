@@ -137,7 +137,7 @@ public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
       pure <| (byte, l.advance)
 
 -- @[inline]
-public def pushRendered (acc : String) (byte : UInt8) : String :=
+public def render (byte : UInt8) : String :=
   sorry
 
 end Escape

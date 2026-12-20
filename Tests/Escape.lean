@@ -132,12 +132,10 @@ def expectedRendering (b : UInt8) : String :=
   | none => String.ofList ['\\', 'x', lowerHexDigit (b >>> 4), lowerHexDigit (b &&& 0x0f)]
 
 def renderTests (_ : Unit) : List (String × Bool) :=
-  ["", "ab"].flatMap λ acc =>
-    allBytes.map λ b =>
-      let expected := acc ++ expectedRendering b
-      let actual := pushRendered acc b
-      (s!"{bold "FAIL"} pushRendered {bold s!"\"{acc}\""} {yellow (hexByte b)}: expected {expected}, was {actual}",
-        actual == expected)
+  allBytes.map λ b =>
+    let expected := expectedRendering b
+    let actual := Escape.render b
+    (s!"{bold "FAIL"} render {yellow (hexByte b)}: expected {expected}, was {actual}", actual == expected)
 
 def renderFailures (_ : Unit) : List String :=
   renderTests () |>.filter (!·.snd) |>.map Prod.fst
