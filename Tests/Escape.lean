@@ -123,6 +123,25 @@ def lookupTests : List (String × Bool) :=
 def lookupFailures : List String :=
   lookupTests.filter (!·.snd) |>.map Prod.fst
 
+def lowerHexDigit (n : UInt8) : Char :=
+  "0123456789abcdef".toList[n.toNat]!
+
+def expectedRendering (b : UInt8) : String :=
+  match simpleEscapes.find? (·.snd == b) with
+  | some (l, _) => String.ofList ['\\', Char.ofUInt8 l]
+  | none => String.ofList ['\\', 'x', lowerHexDigit (b >>> 4), lowerHexDigit (b &&& 0x0f)]
+
+def renderTests (_ : Unit) : List (String × Bool) :=
+  ["", "ab"].flatMap λ acc =>
+    allBytes.map λ b =>
+      let expected := acc ++ expectedRendering b
+      let actual := pushRendered acc b
+      (s!"{bold "FAIL"} pushRendered {bold s!"\"{acc}\""} {yellow (hexByte b)}: expected {expected}, was {actual}",
+        actual == expected)
+
+def renderFailures (_ : Unit) : List String :=
+  renderTests () |>.filter (!·.snd) |>.map Prod.fst
+
 abbrev Input :=
   List UInt8 × Nat
 
@@ -176,7 +195,7 @@ def atEof (name : String) (escape : List UInt8) (expected : Output) : List Case 
 
 def simpleCases : List Case :=
   simpleEscapes.flatMap λ (l, b) =>
-    inContext (if l == byte 'n' then everywhere else once) "simple escape" [backslash, l] λ start => .ok (b, start + 2)
+    inContext (if [byte 'n', quote, backslash, byte '\''].contains l then everywhere else once) "simple escape" [backslash, l] λ start => .ok (b, start + 2)
 
 def hexCases : List Case :=
   hexDigits.flatMap λ (hi, h) =>
@@ -217,9 +236,21 @@ def unterminatedCases : List Case :=
     cutShort "hex no digits" [backslash, byte 'x'] ++
     hexDigits.flatMap λ (d, _) => cutShort "hex one digit" [backslash, byte 'x', d]
 
+def endings : List (List UInt8) :=
+  [[], [quote], [newline]]
+
+def invalidThenEndCases : List Case :=
+  let invalidAt (name : String) (escape : List UInt8) : List Case :=
+    prefixes.flatMap λ pre =>
+      endings.map λ post => ⟨name, (pre ++ escape ++ post, pre.length), .error (.invalid (lexeme escape))⟩
+  invalidAt "unknown escape then end" [backslash, byte 'q'] ++
+    invalidAt "bad first hex digit then end" [backslash, byte 'x', byte 'g'] ++
+    invalidAt "bad first hex digit 0x00 then end" [backslash, byte 'x', 0x00] ++
+    invalidAt "bad second hex digit then end" [backslash, byte 'x', byte '0', byte 'g']
+
 def unnumberedCases : List Case :=
   simpleCases ++ hexCases ++ unknownEscapeCases ++ badFirstHexDigitCases ++ badSecondHexDigitCases ++
-    unterminatedCases
+    unterminatedCases ++ invalidThenEndCases
 
 def cases : List Case :=
   let total := unnumberedCases.length
