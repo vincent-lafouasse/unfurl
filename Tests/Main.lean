@@ -3,6 +3,7 @@ module
 import all Tests.Infra.TestSuite
 import all Tests.Lexer
 import all Tests.ByteSlice
+import all Tests.Escape
 
 open TestSuite in
 def lexerRunSuite : IO UInt32 := do
@@ -36,7 +37,21 @@ def lexerBasicRun : IO UInt32 := do
     let () ← IO.println s!"Lexer basic failures: {failures}"
     pure 1
 
-public def main : IO UInt32 := do
+open TestSuite in
+def escapeRunSuite : IO UInt32 := do
+  let failures := EscapeTest.lookupFailures
+  let () ← failures.forM IO.println
+  let () ← IO.println s!"Escape lookups: {EscapeTest.lookupTests.length - failures.length}/{EscapeTest.lookupTests.length}"
+  let outcomes := checkSuite EscapeTest.suite
+  let summary ← present outcomes
+  let () ← IO.println s!"Escape parse tests: {summary.passed}/{summary.total}"
+  let exit := if summary.ok && failures.isEmpty then 0 else 1
+  pure exit
+
+public def main : IO UInt32 :=
+  escapeRunSuite
+
+def allRun : IO UInt32 := do
   let byteSlice ← byteSliceRun
   if byteSlice != 0 then return byteSlice
   let lexerBasic ← lexerBasicRun
