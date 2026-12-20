@@ -20,6 +20,15 @@ def red (s : String) : String :=
 def cyan (s : String) : String :=
   "\x1b[36m" ++ s ++ "\x1b[0m"
 
+def yellow (s : String) : String :=
+  "\x1b[33m" ++ s ++ "\x1b[0m"
+
+def bold (s : String) : String :=
+  "\x1b[1m" ++ s ++ "\x1b[0m"
+
+def dim (s : String) : String :=
+  "\x1b[2m" ++ s ++ "\x1b[0m"
+
 def render (bs : List UInt8) : String :=
   let one (b : UInt8) :=
     match b with
@@ -139,11 +148,11 @@ def report (case : Case) (actual : Output) : String :=
   if case.expected == actual then
     s!"{case.name} OK"
   else
-    s!"FAIL {case.name}\n" ++
-    s!"  input:       {render case.input.fst}\n" ++
-    s!"  start index: {case.input.snd}\n" ++
-    s!"  expected:    {renderOutput case.expected}\n" ++
-    s!"  actual:      {renderOutput actual}\n"
+    s!"{bold "FAIL"} {case.name}\n" ++
+    s!"  {dim "input:      "} {render case.input.fst}\n" ++
+    s!"  {dim "start index:"} {case.input.snd}\n" ++
+    s!"  {dim "expected:   "} {renderOutput case.expected}\n" ++
+    s!"  {dim "actual:     "} {renderOutput actual}\n"
 
 def prefixes : List (List UInt8) :=
   [[], bytes "ab"]
@@ -208,9 +217,13 @@ def unterminatedCases : List Case :=
     cutShort "hex no digits" [backslash, byte 'x'] ++
     hexDigits.flatMap λ (d, _) => cutShort "hex one digit" [backslash, byte 'x', d]
 
-def cases : List Case :=
+def unnumberedCases : List Case :=
   simpleCases ++ hexCases ++ unknownEscapeCases ++ badFirstHexDigitCases ++ badSecondHexDigitCases ++
     unterminatedCases
+
+def cases : List Case :=
+  let total := unnumberedCases.length
+  unnumberedCases.zipIdx.map λ (case, i) => { case with name := s!"{yellow s!"#{i + 1}/{total}"} {bold case.name}" }
 
 def suite : TestSuite.TestSuite Input Output :=
   ⟨⟨run, report⟩, cases⟩
