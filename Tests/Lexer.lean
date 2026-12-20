@@ -283,6 +283,12 @@ def cases : List Case :=
     ⟨"Comment containing parens", "; (\nx)", pure [ident "x", .rightParen, .eof]⟩,
     -- strings
     ⟨"Consecutive strings", "\"a\" \"b\"", pure [str "a", str "b", .eof]⟩,
+    ⟨"Strings separated by newline", "\"a\"\n\"b\"", pure [str "a", str "b", .eof]⟩,
+    ⟨"Strings separated by comment", "\"a\" ; c\n\"b\"", pure [str "a", str "b", .eof]⟩,
+    ⟨"Raw carriage return in string", "\"a\rb\"", pure [str "a\rb", .eof]⟩,
+    ⟨"Control byte in string", "\"a\x01b\"", pure [str "a\x01b", .eof]⟩,
+    ⟨"Comment ended by CRLF", "; c\r\nx", pure [ident "x", .eof]⟩,
+    ⟨"Error backslash at end of CRLF line", "\"a\\\r\n\"", .error (.invalidEscape (slice "\\\r"))⟩,
     ⟨"Semicolon inside string", "\"a;b\" c", pure [str "a;b", ident "c", .eof]⟩,
     ⟨"Parens inside string", "\"(a)\"", pure [str "(a)", .eof]⟩,
     ⟨"Tab inside string", "\"a\tb\"", pure [str "a\tb", .eof]⟩,
@@ -396,6 +402,9 @@ def cases : List Case :=
     ⟨"Error trailing separator in hex before space", "0xF' 1", .error (.malformedUnsigned (slice "0xF'"))⟩,
     ⟨"Error unsigned then string", "0x1\"a\"", .error (.malformedUnsigned (slice "0x1\""))⟩,
     ⟨"Error negative hex", "-0x1", .error (.malformedAtom (slice "-0x1"))⟩,
+    ⟨"Error leading zero before hex prefix", "00x1", .error (.malformedAtom (slice "00x1"))⟩,
+    ⟨"Error minus after hex prefix", "0x-1", .error (.malformedUnsigned (slice "0x-"))⟩,
+    ⟨"Error underscore in hex", "0xF_F", .error (.malformedUnsigned (slice "0xF_"))⟩,
     ⟨"Error doubled separator in decimal", "1''0", .error (.malformedAtom (slice "1''0"))⟩,
     ⟨"Error trailing separator in decimal", "1'", .error (.malformedAtom (slice "1'"))⟩,
     ⟨"Error leading separator", "'1", .error (.malformedAtom (slice "'1"))⟩,
@@ -464,6 +473,7 @@ def cases : List Case :=
     ⟨"Error malformed byte after identifier", [0x61, 0x80], .error (.malformedCharacter 0x80)⟩,
     ⟨"Error malformed byte in list", [0x28, 0x61, 0x20, 0xFF, 0x29], .error (.malformedCharacter 0xFF)⟩,
     ⟨"Malformed bytes in comment", [0x3B, 0xFF, 0x80, 0x0A, 0x78], pure [ident "x", .eof]⟩,
+    ⟨"Invalid UTF-8 in string", [0x22, 0xFF, 0x80, 0x22], pure [.string (ByteArray.mk #[0xFF, 0x80]), .eof]⟩,
   ]
 
 abbrev TestSuite :=
