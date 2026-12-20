@@ -123,6 +123,7 @@ public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
   if tag != 'x' then throw <| Error.invalid (atBackslash.take 2).fst
   let l := l.advance
   let hex1 ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 3).fst
+  if terminates hex1 then throw <| Error.unterminated (atBackslash.take 2).fst
   match nibbleOfHexDigit? hex1 with
   | none => throw <| Error.invalid (atBackslash.take 3).fst
   | some msn =>
