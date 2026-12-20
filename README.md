@@ -11,4 +11,4 @@ unfurl flags.toml
 should codegen a C translation unit
 # unfurl
 
-the input is a restricted, ASCII-only subset of TOML, see [docs/dialect.md](docs/dialect.md)
+the input is an s-expression dialect, see [docs/dialect.md](docs/dialect.md). a restricted TOML subset is planned, see [docs/toml/dialect.md](docs/toml/dialect.md)
