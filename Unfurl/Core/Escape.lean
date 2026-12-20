@@ -113,19 +113,22 @@ public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
   let nibble := nibble &&& 0x0f
   if nibble < 10 then ascii0 + nibble else asciiA + nibble - 10
 
+def terminates := Combinator.either (· == '\n') (· == '"')
+
 public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
   let l := atBackslash.advance
-  let c ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 1).fst
-  if let some byte := byteOfLetter? c then return (byte, l.advance)
-  if c != 'x' then throw <| Error.invalid (atBackslash.take 2).fst
+  let tag ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 1).fst
+  if terminates tag then throw <| Error.unterminated (atBackslash.take 1).fst
+  if let some byte := byteOfLetter? tag then return (byte, l.advance)
+  if tag != 'x' then throw <| Error.invalid (atBackslash.take 2).fst
   let l := l.advance
-  let c ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 3).fst
-  match nibbleOfHexDigit? c with
+  let hex1 ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 3).fst
+  match nibbleOfHexDigit? hex1 with
   | none => throw <| Error.invalid (atBackslash.take 3).fst
   | some msn =>
     let l := l.advance
-    let c ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 4).fst
-    match nibbleOfHexDigit? c with
+    let hex2 ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 4).fst
+    match nibbleOfHexDigit? hex2 with
     | none => throw <| Error.invalid (atBackslash.take 4).fst
     | some lsn =>
       let byte := msn * 16 + lsn
