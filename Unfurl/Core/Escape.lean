@@ -1,8 +1,9 @@
 module
 
-public import Unfurl.Core.Cursor
-
 import Std.Data.Iterators.Producers.Range
+
+import Base.Bool
+public import Unfurl.Core.Cursor
 
 namespace Escape
 
@@ -77,13 +78,39 @@ public def byteOfLetter? (letter : UInt8) : Option UInt8 :=
 public def letterOfByte? (byte : UInt8) : Option UInt8 :=
   bsearch? byte byteLetterTable
 
--- @[inline]
-public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
-  sorry
+def inRange (range : Std.Rcc UInt8) : UInt8 → Bool :=
+  Combinator.both (range.lower ≤ ·) (· ≤ range.upper)
 
--- @[inline]
+def ascii0 :=
+  '0'.toUInt8
+
+def ascii9 :=
+  '9'.toUInt8
+
+def asciiA :=
+  'A'.toUInt8
+
+def asciiF :=
+  'F'.toUInt8
+
+def from09? x :=
+  inRange (ascii0...=ascii9) x |>.thenSome (x - ascii0)
+
+def toUpper (x : UInt8) :=
+  x |> Char.ofUInt8 |> Char.toUpper |>.toUInt8
+
+def fromAF? x :=
+  let x := toUpper x;
+  inRange (asciiA...=asciiF) x |>.thenSome (10 + x - asciiA)
+
+@[inline]
+public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
+  from09? hexDigit <|> fromAF? hexDigit
+
+@[inline]
 public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
-  sorry
+  let nibble := nibble &&& 0x0f
+  if nibble < 10 then ascii0 + nibble else asciiA + nibble - 10
 
 public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) :=
   sorry
