@@ -129,6 +129,7 @@ public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
   | some msn =>
     let l := l.advance
     let hex2 ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 4).fst
+    if terminates hex2 then throw <| Error.unterminated (atBackslash.take 3).fst
     match nibbleOfHexDigit? hex2 with
     | none => throw <| Error.invalid (atBackslash.take 4).fst
     | some lsn =>
