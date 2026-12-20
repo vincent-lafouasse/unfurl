@@ -1,77 +1,221 @@
-# unfurl's TOML dialect
+# unfurl's s-expression dialect
 
-unfurl reads a restricted subset of [TOML 1.0](https://toml.io/en/v1.0.0).
+This document specifies the lexer: which bytes form which tokens, and which errors are reported. The grammar above tokens is not specified yet.
 
-**Every file unfurl accepts is valid TOML and means the same thing as TOML.**
-The reverse does not hold: plenty of valid TOML is rejected. When unfurl
-rejects a TOML feature it does not support, the error names that feature.
+The earlier TOML dialect is in [toml/dialect.md](toml/dialect.md). It is planned again, but not current.
 
 ## Encoding
 
-The file must be pure ASCII. Any byte >= 0x80 is an error.
+The input is a sequence of bytes. Outside strings and comments, only ASCII is meaningful. Inside strings and comments, any byte is allowed (see [Strings](#strings) and [Comments](#comments)).
 
-## Keys
+The only line terminator is `\n`. CRLF input works: outside strings `\r` is whitespace, and inside comments it is part of the comment.
 
-Keys are C-style identifiers:
+## Tokens
 
-```
-key = [A-Za-z_][A-Za-z0-9_]*
-```
+| token | form |
+|---|---|
+| left paren | `(` |
+| right paren | `)` |
+| identifier | `[A-Za-z_][A-Za-z0-9_]*` |
+| integer | `0` or `-?[1-9][0-9]*`, any magnitude, see [Integers](#integers) |
+| unsigned | `0x` hex digits or `0b` binary digits, any magnitude, see [Unsigned](#unsigned) |
+| string | `"` … `"`, see [Strings](#strings) |
+| eof | end of input |
 
-- no quoted keys (`"foo" = 1`, `'foo' = 1`)
-- no leading digit (`2fast = true`)
-- no `-` (`long-name = "x"`), even though TOML allows it in bare keys
-- no dotted keys (`a.b = 1`)
-
-```toml
-help_text = "ok"      # accepted
-"help" = "no"         # rejected: quoted key
-max-count = 3         # rejected: '-' in key
-```
-
-## Arrays
-
-Arrays are flat and contain only strings.
-
-- no nested arrays (`[["a"], ["b"]]`)
-- no other element types (`[1, 2]`, `[true]`)
-- may span several lines, and may contain comments
-- a trailing comma is allowed
-- `[]` is syntactically valid; whether an empty array makes sense is up to
-  the key it is assigned to
-
-```toml
-choices = ["png", "jpeg", "webp"]   # accepted
-
-filters = [                         # accepted
-    "nearest",
-    "bilinear",  # comments are fine
-    "lanczos",
-]
-
-sizes = [1, 2]                      # rejected: not a string
-pairs = [["a", "b"]]                # rejected: nested array
-```
-
-## Grammar
-
-Tokens: `Ident` (see Keys), `String`, `Integer`, `Boolean`, `[`, `[[`, `]`,
-`]]`, `=`, `,`, `Newline`, `Eof`. Whitespace and comments are not tokens.
+Whitespace is space, `\t`, `\r` and `\n`. Vertical tab and form feed are not whitespace.
 
 ```
-file     ::= stmt* Eof
-stmt     ::= Newline
-           | "[[" Ident "]]" end
-           | "["  Ident "]"  end
-           | Ident "=" value end
-end      ::= Newline | Eof
-
-value    ::= String | Integer | Boolean | array
-array    ::= "[" nl* strings? "]"
-strings  ::= String nl* ("," nl* String nl*)* ("," nl*)?
-nl       ::= Newline
+(foo 123 -4 "bar")   ; ( foo 123 -4 "bar" )
+_a_b                  ; identifier
+0  -42  123456789012345678901234567890   ; integers
+0xff  0b101                               ; unsigned
 ```
 
-One token of lookahead decides every choice. `[` starts either a table header
-or an array, but only ever at the start of a statement or of a value
-respectively, never both.
+There are no floats.
+
+## Atoms
+
+An atom is a maximal run of letters, digits, `_`, `-` and `'`. The run is read as an unsigned if it starts with `0x`, `0X`, `0b` or `0B`, as an integer if it starts with a digit or `-`, and as an identifier otherwise. An integer or identifier run that is invalid is a malformed atom, and the whole run is its lexeme. Unsigned errors follow [Unsigned](#unsigned).
+
+```
+00       ; malformedAtom 00
+0123     ; malformedAtom 0123
+-0       ; malformedAtom -0
+-        ; malformedAtom -
+-x       ; malformedAtom -x
+-1a      ; malformedAtom -1a
+123abc   ; malformedAtom 123abc
+a-b      ; malformedAtom a-b
+--out    ; malformedAtom --out
++5       ; unrecognizedChar +    (no unary plus)
+a'       ; malformedAtom a'
+'1       ; malformedAtom '1
+1.5      ; integer 1, then unrecognizedChar .   (no floats)
+```
+
+## Integers
+
+Integers are signed decimal, with no bound at lexing time: range checks happen after lexing. Leading zeros and `-0` are rejected.
+
+C23 digit separators are allowed: a `'` between two digits, as in `1'000'000`. A separator that is leading, trailing or doubled makes the run a malformed atom.
+
+```
+1'000'000   ; integer 1000000
+-1'000      ; integer -1000
+1''0        ; malformedAtom 1''0
+1'          ; malformedAtom 1'
+```
+
+## Unsigned
+
+An unsigned is `0x` or `0X` followed by hex digits (either case), or `0b` or `0B` followed by binary digits. It is never negative, has no suffix, and has no bound at lexing time. Leading zeros after the prefix are allowed.
+
+C23 digit separators are allowed between digits, as for integers, but not right after the prefix.
+
+Lexing stops at the first byte that is not a valid digit or separator, and reports `malformedUnsigned` with the lexeme up to and including that byte. A separator byte (whitespace, a paren, `;` or end of input) is never included.
+
+```
+0xFF            ; unsigned 255
+0XaB            ; unsigned 171
+0x00ff          ; unsigned 255
+0b0001          ; unsigned 1
+0xFFFF'FFFF     ; unsigned 4294967295
+0x              ; malformedUnsigned 0x
+0b              ; malformedUnsigned 0b
+0xgg            ; malformedUnsigned 0xg
+0x1g2           ; malformedUnsigned 0x1g
+0b102           ; malformedUnsigned 0b102
+0x'1            ; malformedUnsigned 0x'
+0xF''F          ; malformedUnsigned 0xF''
+0xF'            ; malformedUnsigned 0xF'
+0x1"a"          ; malformedUnsigned 0x1"
+0x1.            ; unsigned 1, then unrecognizedChar .
+-0x1            ; malformedAtom -0x1   (read as a negative integer)
+```
+
+## Strings
+
+A string runs from `"` to the next unescaped `"`. Its token holds the bytes between the quotes, verbatim: escapes are validated but not decoded.
+
+Inside a string, a raw `\n` is an error. Every other byte, including `\r`, tab, control bytes and non-ASCII (valid UTF-8 or not), is content and is not checked.
+
+```
+"a b c"    ; string a b c
+""         ; empty string
+"é→"       ; string with non-ASCII bytes
+"a\nb"     ; string a\nb, the escape kept verbatim
+```
+
+A string that reaches end of input or a raw `\n` without a closing `"` is `unterminatedString`, positioned at its opening quote.
+
+```
+"abc        ; unterminatedString 0
+(foo "abc   ; unterminatedString 5
+"a⏎b"       ; unterminatedString 0   (⏎ is a raw newline)
+```
+
+## Escapes
+
+An escape starts with `\`.
+
+| escape | byte |
+|---|---|
+| `\n` | 0x0a |
+| `\t` | 0x09 |
+| `\r` | 0x0d |
+| `\b` | 0x08 |
+| `\a` | 0x07 |
+| `\v` | 0x0b |
+| `\f` | 0x0c |
+| `\e` | 0x1b |
+| `\\` | 0x5c |
+| `\"` | 0x22 |
+| `\'` | 0x27 |
+| `\xHH` | 0xHH |
+
+`\x` takes exactly two hex digits, in either case. A third digit is ordinary content: `\x412` is `\x41` followed by `2`.
+
+Every other escape is rejected, including two that C accepts:
+
+- octal escapes (`\0`, `\012`);
+- `\?`, since trigraphs are not a concern.
+
+Errors stop at the first bad byte and include it in the lexeme. The byte that cuts an escape short is never part of the lexeme.
+
+| input | error |
+|---|---|
+| `\q`, `\X41`, `\?`, `\` + space | `invalidEscape`, lexeme `\` + that byte |
+| `\xg0`, `\x 1` | `invalidEscape`, lexeme `\x` + the bad byte |
+| `\x0g` | `invalidEscape`, lexeme `\x0g` |
+| `\` then `\n` or end of input | `unterminatedEscape`, lexeme `\` |
+| `\x` then `"`, `\n` or end of input | `unterminatedEscape`, lexeme `\x` |
+| `\x4` then `"`, `\n` or end of input | `unterminatedEscape`, lexeme `\x4` |
+
+`\"` is a valid escape, so `"a\"` is an unterminated string, not an unterminated escape.
+
+There are no line continuations: a `\` followed by a raw `\n` is `unterminatedEscape`. To split a long string across lines, write consecutive strings separated by whitespace or comments, as in `"abc" "def"`. They lex as separate tokens and the parser joins them. Adjoined strings (`"abc""def"`) are still a malformed atom.
+
+With CRLF input, a `\` at the end of a line sees `\r` first and gives `invalidEscape` with lexeme `\` + CR.
+
+The first error in a string wins: `"\q\z"` reports `\q`.
+
+## Comments
+
+A comment runs from `;` to the next `\n` or end of input. Any byte may appear in it, including `"`, parens, control bytes and invalid UTF-8.
+
+```
+(a ; c
+ b)        ; ( a b )
+abc;c      ; identifier abc, then a comment
+```
+
+## Separators
+
+After an atom or a string, the next byte must be a separator: whitespace, `(`, `)`, `;` or end of input.
+
+- If the next byte could continue a token (a letter, digit, `_`, `-`, `'` or `"`), the token is a malformed atom. Its lexeme runs from the token's start through that byte, and lexing stops there.
+- Any other byte ends the token normally. The next token then fails on it as an unrecognized or malformed character.
+
+```
+abc"123"    ; malformedAtom abc"
+(a b"c")    ; malformedAtom b"
+1"a"        ; malformedAtom 1"
+"abc"def    ; malformedAtom "abc"d
+"a"1        ; malformedAtom "a"1
+"a""b"      ; malformedAtom "a""
+"a"_        ; malformedAtom "a"_
+a"b         ; malformedAtom a"     (the string after a is never read)
+foo.bar     ; identifier foo, then unrecognizedChar .
+"a".        ; string a, then unrecognizedChar .
+"a"(b)      ; string a ( b )
+```
+
+## Unrecognized bytes
+
+A byte that cannot start a token is reported immediately:
+
+- an ASCII byte (`#`, `@`, `.`, `+`, control bytes, DEL) gives `unrecognizedChar` with that character;
+- a byte that starts a valid UTF-8 sequence gives `unrecognizedChar` with the decoded character;
+- any other byte (invalid UTF-8: a stray continuation byte, an overlong encoding, a surrogate, a code point above U+10FFFF, a truncated sequence) gives `malformedCharacter` with the first byte of the bad sequence.
+
+```
+#        ; unrecognizedChar #
+é        ; unrecognizedChar é
+😀       ; unrecognizedChar 😀
+0x80        ; raw byte: malformedCharacter 0x80
+0xC3 0x28   ; raw bytes: malformedCharacter 0xC3
+```
+
+## Errors
+
+| error | payload |
+|---|---|
+| `unrecognizedChar` | the character |
+| `malformedCharacter` | the first byte of the invalid UTF-8 sequence |
+| `malformedAtom` | the lexeme |
+| `malformedUnsigned` | the lexeme, from the prefix through the bad byte |
+| `unterminatedString` | the byte offset of the opening quote |
+| `invalidEscape` | the lexeme, from `\` through the bad byte |
+| `unterminatedEscape` | the lexeme, from `\` up to where it was cut short |
+
+Lexing stops at the first error.
