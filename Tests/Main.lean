@@ -52,14 +52,13 @@ def escapeRunSuite : IO UInt32 := do
   let exit := if summary.ok && failures.isEmpty && renderFailures.isEmpty then 0 else 1
   pure exit
 
-public def main : IO UInt32 :=
-  escapeRunSuite
-
-def allRun : IO UInt32 := do
+public def main : IO UInt32 := do
   let byteSlice ← byteSliceRun
   if byteSlice != 0 then return byteSlice
   let lexerBasic ← lexerBasicRun
   if lexerBasic != 0 then return lexerBasic
+  let escape ← escapeRunSuite
+  if escape != 0 then return escape
   let lexer ← lexerRunSuite
   if lexer != 0 then return lexer
   tokenizeRunSuite

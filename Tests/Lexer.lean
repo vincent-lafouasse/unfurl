@@ -320,8 +320,8 @@ def cases : List Case :=
     ⟨"Error hex escape one digit then eof", "\"\\x4", .error (.unterminatedEscape (slice "\\x4"))⟩,
     ⟨"Error hex escape no digits then eof", "\"\\x", .error (.unterminatedEscape (slice "\\x"))⟩,
     ⟨"Error backslash then eof", "\"a\\", .error (.unterminatedEscape (slice "\\"))⟩,
-    ⟨"Error uppercase X", "\"\\X41\"", .error (.invalidEscape (slice "\\X"))⟩,
     -- unknown escapes
+    ⟨"Error uppercase X", "\"\\X41\"", .error (.invalidEscape (slice "\\X"))⟩,
     ⟨"Error unknown escape", "\"\\q\"", .error (.invalidEscape (slice "\\q"))⟩,
     ⟨"Error uppercase N escape", "\"\\N\"", .error (.invalidEscape (slice "\\N"))⟩,
     ⟨"Error question mark escape", "\"\\?\"", .error (.invalidEscape (slice "\\?"))⟩,
@@ -334,6 +334,9 @@ def cases : List Case :=
     ⟨"Unterminated after tokens", "(foo \"abc", .error (.unterminatedString 5)⟩,
     ⟨"Unterminated after complete string", "\"a\" \"b", .error (.unterminatedString 4)⟩,
     ⟨"Unterminated swallows closing paren", "(\"a)", .error (.unterminatedString 1)⟩,
+    ⟨"Raw newline ends string", "\"a\nb\"", .error (.unterminatedString 0)⟩,
+    ⟨"Raw newline right after opening quote", "\"\n\"", .error (.unterminatedString 0)⟩,
+    ⟨"Raw newline in string after tokens", "(x \"a\n\")", .error (.unterminatedString 3)⟩,
     ⟨"Unterminated after comment", "; c\n\"a", .error (.unterminatedString 4)⟩,
     -- atoms adjoined to strings
     ⟨"Error identifier then string in list", "(a b\"c\")", .error (.malformedAtom (slice "b\"c\""))⟩,
