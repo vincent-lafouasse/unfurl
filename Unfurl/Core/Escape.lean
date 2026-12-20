@@ -118,7 +118,7 @@ def terminates := Combinator.either (· == '\n') (· == '"')
 public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
   let l := atBackslash.advance
   let tag ← l.front?.okOrElse λ () => Error.unterminated (atBackslash.take 1).fst
-  if terminates tag then throw <| Error.unterminated (atBackslash.take 1).fst
+  if (tag == '\n') then throw <| Error.unterminated (atBackslash.take 1).fst
   if let some byte := byteOfLetter? tag then return (byte, l.advance)
   if tag != 'x' then throw <| Error.invalid (atBackslash.take 2).fst
   let l := l.advance
