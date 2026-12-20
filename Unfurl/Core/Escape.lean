@@ -136,7 +136,7 @@ public def parse (atBackslash : Cursor) : Except Error (UInt8 × Cursor) := do
       let byte := msn * 16 + lsn
       pure <| (byte, l.advance)
 
--- @[inline]
+@[inline]
 public def render (byte : UInt8) : String :=
   if let some letter := letterOfByte? byte then
     let letter := Char.ofUInt8 letter
