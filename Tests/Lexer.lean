@@ -185,9 +185,12 @@ def cases : List Case :=
     ⟨"Error lone minus", "-", .error (.malformedAtom (slice "-"))⟩,
     ⟨"Error minus then letters", "-x", .error (.malformedAtom (slice "-x"))⟩,
     ⟨"Dot ends identifier", "foo.bar", pure (.identifier (slice "foo"))⟩,
-    ⟨"Error quote inside atom", "abc\"546\"", .error (.malformedAtom (slice "abc\"546\""))⟩,
-    ⟨"Error quote inside atom stops at space", "abc\"x y\"",
-      .error (.malformedAtom (slice "abc\"x"))⟩,
+    ⟨"Error quote inside atom", "abc\"546\"", .error (.malformedAtom (slice "abc\""))⟩,
+    ⟨"Error quote inside atom before space", "abc\"x y\"", .error (.malformedAtom (slice "abc\""))⟩,
+    ⟨"Error two-byte character", "é", .error (.unrecognizedChar 'é')⟩,
+    ⟨"Error three-byte character", "→", .error (.unrecognizedChar '→')⟩,
+    ⟨"Error four-byte character", "😀", .error (.unrecognizedChar '😀')⟩,
+    ⟨"Error non-ASCII character leading whitespace", "  \t\n é", .error (.unrecognizedChar 'é')⟩,
   ]
 
 abbrev TestSuite :=
@@ -325,6 +328,8 @@ def cases : List Case :=
     ⟨"Error unknown escape", "\"\\q\"", .error (.invalidEscape (slice "\\q"))⟩,
     ⟨"Error uppercase N escape", "\"\\N\"", .error (.invalidEscape (slice "\\N"))⟩,
     ⟨"Error question mark escape", "\"\\?\"", .error (.invalidEscape (slice "\\?"))⟩,
+    ⟨"Error octal escape zero", "\"\\0\"", .error (.invalidEscape (slice "\\0"))⟩,
+    ⟨"Error octal escape three digits", "\"\\012\"", .error (.invalidEscape (slice "\\0"))⟩,
     ⟨"Error backslash space", "\"\\ \"", .error (.invalidEscape (slice "\\ "))⟩,
     ⟨"Error invalid escape after tokens", "(a \"\\q\")", .error (.invalidEscape (slice "\\q"))⟩,
     ⟨"First invalid escape wins", "\"\\q\\z\"", .error (.invalidEscape (slice "\\q"))⟩,
@@ -339,11 +344,63 @@ def cases : List Case :=
     ⟨"Raw newline in string after tokens", "(x \"a\n\")", .error (.unterminatedString 3)⟩,
     ⟨"Unterminated after comment", "; c\n\"a", .error (.unterminatedString 4)⟩,
     -- atoms adjoined to strings
-    ⟨"Error identifier then string in list", "(a b\"c\")", .error (.malformedAtom (slice "b\"c\""))⟩,
-    ⟨"Error integer then string", "1\"a\"", .error (.malformedAtom (slice "1\"a\""))⟩,
-    ⟨"Error string then identifier", "\"abc\"def", .error (.malformedAtom (slice "\"abc\"def"))⟩,
+    ⟨"Error identifier then string in list", "(a b\"c\")", .error (.malformedAtom (slice "b\""))⟩,
+    ⟨"Error integer then string", "1\"a\"", .error (.malformedAtom (slice "1\""))⟩,
+    ⟨"Error string then identifier", "\"abc\"def", .error (.malformedAtom (slice "\"abc\"d"))⟩,
     ⟨"Error string then integer", "\"a\"1", .error (.malformedAtom (slice "\"a\"1"))⟩,
-    ⟨"Error string then string", "\"a\"\"b\"", .error (.malformedAtom (slice "\"a\"\"b\""))⟩,
+    ⟨"Error string then string", "\"a\"\"b\"", .error (.malformedAtom (slice "\"a\"\""))⟩,
+    ⟨"Error string then underscore", "\"a\"_", .error (.malformedAtom (slice "\"a\"_"))⟩,
+    ⟨"Error string then hyphen", "\"a\"-1", .error (.malformedAtom (slice "\"a\"-"))⟩,
+    ⟨"Error identifier then unterminated string", "a\"b", .error (.malformedAtom (slice "a\""))⟩,
+    ⟨"Error identifier then string with bad escape", "a\"\\q\"", .error (.malformedAtom (slice "a\""))⟩,
+    ⟨"Error identifier then string with raw newline", "a\"b\n\"", .error (.malformedAtom (slice "a\""))⟩,
+    ⟨"String then dot fails on next token", "\"a\".", .error (.unrecognizedChar '.')⟩,
+    ⟨"String then paren", "\"a\"(b)", pure [str "a", .leftParen, ident "b", .rightParen, .eof]⟩,
+    ⟨"String then comment", "\"a\";\"b", pure [str "a", .eof]⟩,
+    ⟨"Error negative integer then letter", "-1a", .error (.malformedAtom (slice "-1a"))⟩,
+    ⟨"Error unary plus", "+5", .error (.unrecognizedChar '+')⟩,
+    ⟨"Non-ASCII in string", "\"é→\"", pure [.string "é→".toUTF8, .eof]⟩,
+    ⟨"Non-ASCII in comment", "; é→\nx", pure [ident "x", .eof]⟩,
+    ⟨"Control chars in comment", "; \x01\x7f\nx", pure [ident "x", .eof]⟩,
+    ⟨"Error non-ASCII character in list", "(a é)", .error (.unrecognizedChar 'é')⟩,
+    ⟨"Error non-ASCII character after identifier", "aé", .error (.unrecognizedChar 'é')⟩,
+    ⟨"Error non-ASCII character after string", "\"a\"→", .error (.unrecognizedChar '→')⟩,
+    ⟨"Hex zero", "0x0", pure [.unsigned 0, .eof]⟩,
+    ⟨"Hex lowercase digits", "0xff", pure [.unsigned 255, .eof]⟩,
+    ⟨"Hex uppercase digits", "0xFF", pure [.unsigned 255, .eof]⟩,
+    ⟨"Hex uppercase prefix mixed digits", "0XaB", pure [.unsigned 171, .eof]⟩,
+    ⟨"Hex leading zeros", "0x00ff", pure [.unsigned 255, .eof]⟩,
+    ⟨"Hex beyond 64 bits", "0xFFFFFFFFFFFFFFFFFF", pure [.unsigned 0xFFFFFFFFFFFFFFFFFF, .eof]⟩,
+    ⟨"Binary", "0b101", pure [.unsigned 5, .eof]⟩,
+    ⟨"Binary uppercase prefix", "0B0", pure [.unsigned 0, .eof]⟩,
+    ⟨"Binary leading zeros", "0b0001", pure [.unsigned 1, .eof]⟩,
+    ⟨"Unsigned in list", "(0x1 0b1)", pure [.leftParen, .unsigned 1, .unsigned 1, .rightParen, .eof]⟩,
+    ⟨"Unsigned then comment", "0x1;c", pure [.unsigned 1, .eof]⟩,
+    ⟨"Hex with separator", "0xFFFF'FFFF", pure [.unsigned 0xFFFFFFFF, .eof]⟩,
+    ⟨"Binary with separator", "0b1010'1010", pure [.unsigned 170, .eof]⟩,
+    ⟨"Decimal with separators", "1'000'000", pure [.integer 1000000, .eof]⟩,
+    ⟨"Negative decimal with separator", "-1'000", pure [.integer (-1000), .eof]⟩,
+    ⟨"Unsigned then dot fails on next token", "0x1.", .error (.unrecognizedChar '.')⟩,
+    ⟨"No floats", "1.5", .error (.unrecognizedChar '.')⟩,
+    ⟨"Error empty hex", "0x", .error (.malformedUnsigned (slice "0x"))⟩,
+    ⟨"Error empty binary", "0b", .error (.malformedUnsigned (slice "0b"))⟩,
+    ⟨"Error empty hex in list", "(0x)", .error (.malformedUnsigned (slice "0x"))⟩,
+    ⟨"Error empty hex before space", "0x 1", .error (.malformedUnsigned (slice "0x"))⟩,
+    ⟨"Error bad first hex digit", "0xgg", .error (.malformedUnsigned (slice "0xg"))⟩,
+    ⟨"Error bad later hex digit", "0x1g2", .error (.malformedUnsigned (slice "0x1g"))⟩,
+    ⟨"Error bad binary digit", "0b2", .error (.malformedUnsigned (slice "0b2"))⟩,
+    ⟨"Error bad later binary digit", "0b102", .error (.malformedUnsigned (slice "0b102"))⟩,
+    ⟨"Error separator after prefix", "0x'1", .error (.malformedUnsigned (slice "0x'"))⟩,
+    ⟨"Error doubled separator in hex", "0xF''F", .error (.malformedUnsigned (slice "0xF''"))⟩,
+    ⟨"Error trailing separator in hex", "0xF'", .error (.malformedUnsigned (slice "0xF'"))⟩,
+    ⟨"Error trailing separator in hex before space", "0xF' 1", .error (.malformedUnsigned (slice "0xF'"))⟩,
+    ⟨"Error unsigned then string", "0x1\"a\"", .error (.malformedUnsigned (slice "0x1\""))⟩,
+    ⟨"Error negative hex", "-0x1", .error (.malformedAtom (slice "-0x1"))⟩,
+    ⟨"Error doubled separator in decimal", "1''0", .error (.malformedAtom (slice "1''0"))⟩,
+    ⟨"Error trailing separator in decimal", "1'", .error (.malformedAtom (slice "1'"))⟩,
+    ⟨"Error leading separator", "'1", .error (.malformedAtom (slice "'1"))⟩,
+    ⟨"Error separator after identifier", "a'", .error (.malformedAtom (slice "a'"))⟩,
+    ⟨"Error separator after string", "\"a\"'", .error (.malformedAtom (slice "\"a\"'"))⟩,
     -- errors after valid tokens
     ⟨"Error hash in list", "(a #)", .error (.unrecognizedChar '#')⟩,
     ⟨"Dot after identifier fails on next token", "foo.bar", .error (.unrecognizedChar '.')⟩,
@@ -360,3 +417,59 @@ def suite : TestSuite :=
   ⟨checker, cases⟩
 
 end LexerTest.Tokenize
+
+namespace LexerTest.Bytes
+
+open SExpr
+
+abbrev Input :=
+  List UInt8
+
+abbrev Output :=
+  Except Error (List Token)
+
+abbrev Case :=
+  TestSuite.Case Input Output
+
+def hexBytes (bytes : List UInt8) : String :=
+  " ".intercalate (bytes.map λ b => "0x" ++ String.ofList (Nat.toDigits 16 b.toNat))
+
+def run (input : Input) : Output :=
+  Tokenize.tokenize (Cursor.new (ByteArray.mk input.toArray)) #[]
+
+def report (case : Case) (actual : Output) : String :=
+  s!"{case.name}\n" ++ s!"for input bytes\n\t{hexBytes case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
+    s!"was\n\t{actual}\n"
+
+abbrev Checker :=
+  TestSuite.Checker Input Output
+
+def checker : Checker :=
+  ⟨run, report⟩
+
+def ident (s : String) : Token :=
+  .identifier (slice s)
+
+def cases : List Case :=
+  [
+    ⟨"Error lone continuation byte", [0x80], .error (.malformedCharacter 0x80)⟩,
+    ⟨"Error invalid byte 0xFF", [0xFF], .error (.malformedCharacter 0xFF)⟩,
+    ⟨"Error lead byte at eof", [0xC3], .error (.malformedCharacter 0xC3)⟩,
+    ⟨"Error lead byte without continuation", [0xC3, 0x28], .error (.malformedCharacter 0xC3)⟩,
+    ⟨"Error truncated three-byte character", [0xE2, 0x86], .error (.malformedCharacter 0xE2)⟩,
+    ⟨"Error overlong encoding", [0xC0, 0x80], .error (.malformedCharacter 0xC0)⟩,
+    ⟨"Error encoded surrogate", [0xED, 0xA0, 0x80], .error (.malformedCharacter 0xED)⟩,
+    ⟨"Error above U+10FFFF", [0xF4, 0x90, 0x80, 0x80], .error (.malformedCharacter 0xF4)⟩,
+    ⟨"Error malformed byte leading whitespace", [0x20, 0x0A, 0x80], .error (.malformedCharacter 0x80)⟩,
+    ⟨"Error malformed byte after identifier", [0x61, 0x80], .error (.malformedCharacter 0x80)⟩,
+    ⟨"Error malformed byte in list", [0x28, 0x61, 0x20, 0xFF, 0x29], .error (.malformedCharacter 0xFF)⟩,
+    ⟨"Malformed bytes in comment", [0x3B, 0xFF, 0x80, 0x0A, 0x78], pure [ident "x", .eof]⟩,
+  ]
+
+abbrev TestSuite :=
+  TestSuite.TestSuite Input Output
+
+def suite : TestSuite :=
+  ⟨checker, cases⟩
+
+end LexerTest.Bytes
