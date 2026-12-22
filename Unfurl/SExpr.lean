@@ -104,27 +104,29 @@ def gatherWord (l : Cursor) : Option (ByteSlice × Cursor) :=
   let len := pastEnd.index - l.index
   (len != 0).then λ () => l.take len
 
-@[inline]
-def wordToToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
-  if Numeral.isIntStartByte start then
+def wordToToken (start : UInt8) (lexeme : ByteSlice) : Except Error Token :=
+  if Numeral.isUnsigned lexeme then
+    Numeral.parseUnsigned lexeme
+      |>.map .unsigned
+      |>.mapError .malformedUnsigned
+  else if Numeral.isIntStartByte start then
     Numeral.isValidInt lexeme
-      |>.then λ () => Token.integer <| Numeral.parseInt lexeme
+      |>.then (λ () => Token.integer <| Numeral.parseInt lexeme)
+      |>.okOr (.malformedAtom lexeme)
   else
     CIdentifier.isValid lexeme
       |>.thenSome (.identifier lexeme)
+      |>.okOr (.malformedAtom lexeme)
+
+def parseWord (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
+  let start := l.front?.get h
+  let some (lexeme, pastEnd) := gatherWord l |
+    throw <| l.frontAsUnicode?.elim (.malformedCharacter start) .unrecognizedChar
+  let token ← wordToToken start lexeme
+  pure (token, pastEnd)
 
 def parseToken (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) :=
-  let start := l.front?.get h
-  if start == '"' then
-    parseString l
-  else do
-    let some (lexeme, pastEnd) := gatherWord l |
-      throw <| .unrecognizedChar <| l.frontAsUnicode?.getD start
-    if Numeral.isUnsigned lexeme then
-      let n ← Numeral.parseUnsigned lexeme |>.mapError .malformedUnsigned
-      return (.unsigned n, pastEnd)
-    let some token := wordToToken? start lexeme | throw (.malformedAtom lexeme)
-    pure (token, pastEnd)
+  if l.lookingAtChar '"' then parseString l else parseWord l h
 
 def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
   let (token, pastEnd) ← parseToken l h
