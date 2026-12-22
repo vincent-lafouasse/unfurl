@@ -91,7 +91,7 @@ def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   pure (.string lexeme, endCursor)
 
 @[inline]
-def isGatherByte : UInt8 → Bool :=
+def isWordByte : UInt8 → Bool :=
   Combinator.either UInt8.isAlphanum (byteInString "_-")
 
 @[inline]
@@ -99,13 +99,13 @@ def isSeparatorByte : UInt8 → Bool :=
   Combinator.either UInt8.isWhitespace (byteInString "();")
 
 @[inline]
-def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
-  let pastEnd := l.advanceWhileByte isGatherByte
+def gatherWord (l : Cursor) : Option (ByteSlice × Cursor) :=
+  let pastEnd := l.advanceWhileByte isWordByte
   let len := pastEnd.index - l.index
   (len != 0).then λ () => l.take len
 
 @[inline]
-def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
+def wordToToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
   if Decimal.isIntStartByte start then
     Decimal.isValidInt lexeme
       |>.then λ () => Token.integer <| Decimal.parseInt lexeme
@@ -115,9 +115,9 @@ def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
 
 def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
   let start := l.front?.get h
-  let some (lexeme, pastEnd) := gatherAtom l |
+  let some (lexeme, pastEnd) := gatherWord l |
     throw <| .unrecognizedChar <| l.frontAsUnicode?.getD start
-  let some token := toToken? start lexeme | throw (.malformedAtom lexeme)
+  let some token := wordToToken? start lexeme | throw (.malformedAtom lexeme)
   let some nextChar := pastEnd.front? | return (token, pastEnd)
   if isSeparatorByte nextChar then
     pure (token, pastEnd)
