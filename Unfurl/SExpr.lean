@@ -94,13 +94,12 @@ partial def skipTrivia (l : Cursor) : Cursor :=
   let l := l.skipWhitespace
   if l.lookingAtChar ';' then skipTrivia l else l
 
-def parseString (l : Cursor) : Except Error (Token × Cursor) :=
+def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   let endCursor := l.advance.advanceWhileByte (· != '"')
-  (!endCursor.atEnd).okOr (.unterminatedString l.index)
-    <&> λ () =>
-      let l := l.advance
-      let (lexeme, _) := l.take (endCursor.index - l.index)
-      (.string lexeme, endCursor.advance)
+  if endCursor.atEnd then throw (.unterminatedString l.index)
+  let l := l.advance
+  let (lexeme, _) := l.take (endCursor.index - l.index)
+  pure (.string lexeme, endCursor.advance)
 
 def nextToken (l : Cursor) : Except Error (Token × Cursor) := do
   let l := skipTrivia l
