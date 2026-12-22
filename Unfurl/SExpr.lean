@@ -107,18 +107,17 @@ def wordToToken (start : UInt8) (lexeme : ByteSlice) : Except Error Token :=
         |>.thenSome (.identifier lexeme)
   token?.okOr (.malformedAtom lexeme)
 
-def parseWord (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) := do
-  let start := cursor.front?.get h
+def parseWord (cursor : Cursor) (start : UInt8) (_h : cursor.front? = some start) : Except Error (Token × Cursor) := do
   let some (lexeme, pastEnd) := gatherWord cursor |
     throw <| cursor.frontAsUnicode?.elim (.malformedCharacter start) .unrecognizedChar
   let token ← wordToToken start lexeme
   pure (token, pastEnd)
 
-def parseStringOrWord (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) :=
-  if cursor.lookingAtChar '"' then parseString cursor else parseWord cursor h
+def parseStringOrWord (cursor : Cursor) (start : UInt8) (h : cursor.front? = some start) : Except Error (Token × Cursor) :=
+  if cursor.lookingAtChar '"' then parseString cursor else parseWord cursor start h
 
-def parse (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) := do
-  let (token, pastEnd) ← parseStringOrWord cursor h
+def parse (cursor : Cursor) (start : UInt8) (h : cursor.front? = some start) : Except Error (Token × Cursor) := do
+  let (token, pastEnd) ← parseStringOrWord cursor start h
   if pastEnd.front?.all isSeparatorByte then
     pure (token, pastEnd)
   else
@@ -133,10 +132,9 @@ partial def skipTrivia (cursor : Cursor) : Cursor :=
 def nextToken (cursor : Cursor) : Except Error (Token × Cursor) := do
   let cursor := skipTrivia cursor
   let some ⟨c, h⟩ := cursor.front?.attach | return (.eof, cursor)
-  let h : cursor.front?.isSome := Option.isSome_of_eq_some h
   match (c : Char) with
   | '(' => pure (.leftParen, cursor.advance)
   | ')' => pure (.rightParen, cursor.advance)
-  | _ => Atom.parse cursor h
+  | _ => Atom.parse cursor c h
 
 end SExpr
