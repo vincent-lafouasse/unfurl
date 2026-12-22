@@ -113,16 +113,23 @@ def wordToToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
     CIdentifier.isValid lexeme
       |>.thenSome (.identifier lexeme)
 
-def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
+def parseToken (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) :=
   let start := l.front?.get h
-  let some (lexeme, pastEnd) := gatherWord l |
-    throw <| .unrecognizedChar <| l.frontAsUnicode?.getD start
-  let some token := wordToToken? start lexeme | throw (.malformedAtom lexeme)
+  if start == '"' then
+    parseString l
+  else do
+    let some (lexeme, pastEnd) := gatherWord l |
+      throw <| .unrecognizedChar <| l.frontAsUnicode?.getD start
+    let some token := wordToToken? start lexeme | throw (.malformedAtom lexeme)
+    pure (token, pastEnd)
+
+def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
+  let (token, pastEnd) ← parseToken l h
   let some nextChar := pastEnd.front? | return (token, pastEnd)
   if isSeparatorByte nextChar then
     pure (token, pastEnd)
   else
-    let len := lexeme.size + 1
+    let len := 1 + pastEnd.index - l.index
     let badLexeme := l.take len |>.fst
     throw (.malformedAtom badLexeme)
 
