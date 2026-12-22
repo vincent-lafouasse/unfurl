@@ -96,7 +96,7 @@ public def render (byte : UInt8) : String :=
     let tag := Char.ofUInt8 tag
     s!"\\{tag}"
   else
-    let digits := [byte / 16, byte % 16] |>.map Numeral.hexDigitOfNibble |>.map Char.ofUInt8
-    s!"\\x{digits[0]!}{digits[1]!}"
+    let digit nibble := Char.ofUInt8 (Numeral.hexDigitOfNibble nibble)
+    s!"\\x{digit (byte / 16)}{digit (byte % 16)}"
 
 end Escape
