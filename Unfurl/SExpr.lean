@@ -89,7 +89,7 @@ def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) :=
 
 end Atom
 
--- todo: proof that it starts on a quote
+-- proof that it starts on a quote ? termination proof ?
 partial def gatherString (l : Cursor) : Except Error (ByteSlice × Cursor) := do
   let rec gotoClosingQuote (l : Cursor) : Option Cursor := do
     if l.atEnd then none
