@@ -78,11 +78,12 @@ def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) := do
   let some (lexeme, pastEnd) := gatherAtom l | throw (.unrecognizedChar start)
   let some token := toToken? start lexeme | throw (.malformedAtom lexeme)
   let some nextChar := pastEnd.front? | return (token, pastEnd)
-  if not (isSeparatorByte nextChar) then
+  if isSeparatorByte nextChar then
+    pure (token, pastEnd)
+  else
     let len := lexeme.size + 1
     let badLexeme := l.take len |>.fst
     throw (.malformedAtom badLexeme)
- pure (token, pastEnd)
 
 end Atom
 
