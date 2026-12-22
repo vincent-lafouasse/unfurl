@@ -50,7 +50,7 @@ a-b      ; malformedAtom a-b
 +5       ; unrecognizedChar +    (no unary plus)
 a'       ; malformedAtom a'
 '1       ; malformedAtom '1
-1.5      ; integer 1, then unrecognizedChar .   (no floats)
+1.5      ; malformedAtom 1.      (no floats)
 ```
 
 ## Integers
@@ -72,7 +72,7 @@ An unsigned is `0x` or `0X` followed by hex digits (either case), or `0b` or `0B
 
 C23 digit separators are allowed between digits, as for integers, but not right after the prefix.
 
-Lexing stops at the first byte that is not a valid digit or separator, and reports `malformedUnsigned` with the lexeme up to and including that byte. A separator byte (whitespace, a paren, `;` or end of input) is never included.
+Lexing stops at the first letter, digit, `_`, `-` or `'` that is not valid at its position, and reports `malformedUnsigned` with the lexeme up to and including that byte. If the run ends with no digits, or on a `'`, it is `malformedUnsigned` with the whole run as its lexeme. A valid unsigned followed by any other non-separator byte is a malformed atom (see [Separators](#separators)).
 
 ```
 0xFF            ; unsigned 255
@@ -88,8 +88,8 @@ Lexing stops at the first byte that is not a valid digit or separator, and repor
 0x'1            ; malformedUnsigned 0x'
 0xF''F          ; malformedUnsigned 0xF''
 0xF'            ; malformedUnsigned 0xF'
-0x1"a"          ; malformedUnsigned 0x1"
-0x1.            ; unsigned 1, then unrecognizedChar .
+0x1"a"          ; malformedAtom 0x1"   (valid unsigned, bad separator)
+0x1.            ; malformedAtom 0x1.
 -0x1            ; malformedAtom -0x1   (read as a negative integer)
 ```
 
@@ -173,8 +173,7 @@ abc;c      ; identifier abc, then a comment
 
 After an atom or a string, the next byte must be a separator: whitespace, `(`, `)`, `;` or end of input.
 
-- If the next byte could continue a token (a letter, digit, `_`, `-`, `'` or `"`), the token is a malformed atom. Its lexeme runs from the token's start through that byte, and lexing stops there.
-- Any other byte ends the token normally. The next token then fails on it as an unrecognized or malformed character.
+Any other byte makes the token a malformed atom. Its lexeme runs from the token's start through that byte, and lexing stops there. Only that one byte is included, even if it starts a multi-byte UTF-8 character.
 
 ```
 abc"123"    ; malformedAtom abc"
@@ -185,8 +184,8 @@ abc"123"    ; malformedAtom abc"
 "a""b"      ; malformedAtom "a""
 "a"_        ; malformedAtom "a"_
 a"b         ; malformedAtom a"     (the string after a is never read)
-foo.bar     ; identifier foo, then unrecognizedChar .
-"a".        ; string a, then unrecognizedChar .
+foo.bar     ; malformedAtom foo.
+"a".        ; malformedAtom "a".
 "a"(b)      ; string a ( b )
 ```
 
