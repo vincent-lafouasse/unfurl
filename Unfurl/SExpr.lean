@@ -96,6 +96,9 @@ def gatherString (l : Cursor) : Except Error (ByteSlice × Cursor) := do
   let (lexeme, _) := l.take (endCursor.index - l.index)
   pure (lexeme, endCursor.advance)
 
+def validateString (lexeme : ByteSlice) : Except Error Unit :=
+  sorry
+
 def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   let (lexeme, endCursor) ← gatherString l
   pure (.string lexeme, endCursor)
