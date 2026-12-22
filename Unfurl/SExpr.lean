@@ -114,11 +114,11 @@ def parseWord (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token
   let token ← wordToToken start lexeme
   pure (token, pastEnd)
 
-def parseToken (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) :=
+def parseStringOrWord (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) :=
   if cursor.lookingAtChar '"' then parseString cursor else parseWord cursor h
 
 def parse (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) := do
-  let (token, pastEnd) ← parseToken cursor h
+  let (token, pastEnd) ← parseStringOrWord cursor h
   if pastEnd.front?.all isSeparatorByte then
     pure (token, pastEnd)
   else
