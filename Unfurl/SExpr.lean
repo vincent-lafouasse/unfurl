@@ -74,12 +74,10 @@ def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
     CIdentifier.isValid lexeme
       |>.thenSome (.identifier lexeme)
 
-def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) :=
-  gatherAtom l
-    |>.okOr (.unrecognizedChar start)
-    |>.bind λ (lexeme, pastEnd) => toToken? start lexeme
-      |>.okOr (.malformedAtom lexeme)
-      |>.map (·, pastEnd)
+def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) := do
+  let some (lexeme, pastEnd) := gatherAtom l | throw (.unrecognizedChar start)
+  let some token := toToken? start lexeme | throw (.malformedAtom lexeme)
+  pure (token, pastEnd)
 
 end Atom
 
