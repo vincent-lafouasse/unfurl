@@ -95,7 +95,7 @@ def isSeparatorByte : UInt8 → Bool :=
 def gatherWord (cursor : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := cursor.advanceWhileByte isWordByte
   let lexeme := cursor.sliceTo pastEnd
-  (!lexeme.isEmpty).thenSome (lexeme, pastEnd)
+  (not lexeme.isEmpty).thenSome (lexeme, pastEnd)
 
 def wordToToken (lexeme : ByteSlice) : Except Error Token :=
   let token? :=

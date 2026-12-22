@@ -24,7 +24,7 @@ public def isValidInt (s : ByteSlice) : Bool :=
 @[inline]
 public def parseNat (s : ByteSlice) : Nat :=
   let fromAscii (c : UInt8) : Nat := (c - '0'.toUInt8).toNat
-  ByteSlice.foldl (λ acc byte => 10 * acc + fromAscii byte) 0 s
+  s.foldl (λ acc byte => 10 * acc + fromAscii byte) 0
 
 @[inline]
 public def parseInt (s : ByteSlice) : Int :=
@@ -38,31 +38,31 @@ public def isIntStartByte : UInt8 → Bool :=
 def inRange (range : Std.Rcc UInt8) : UInt8 → Bool :=
   Combinator.both (range.lower ≤ ·) (· ≤ range.upper)
 
-def ascii0 :=
+def ascii0 : UInt8 :=
   '0'.toUInt8
 
-def ascii9 :=
+def ascii9 : UInt8 :=
   '9'.toUInt8
 
-def asciiA :=
+def asciiA : UInt8 :=
   'A'.toUInt8
 
-def asciiF :=
+def asciiF : UInt8 :=
   'F'.toUInt8
 
-def from09? x :=
+def nibbleOfDecimalDigit? (x : UInt8) : Option UInt8 :=
   inRange (ascii0...=ascii9) x |>.thenSome (x - ascii0)
 
-def toUpper (x : UInt8) :=
+def toUpper (x : UInt8) : UInt8 :=
   x |> Char.ofUInt8 |> Char.toUpper |>.toUInt8
 
-def fromAF? x :=
+def nibbleOfHexLetter? (x : UInt8) : Option UInt8 :=
   let x := toUpper x
   inRange (asciiA...=asciiF) x |>.thenSome (10 + x - asciiA)
 
 @[inline]
 public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
-  from09? hexDigit <|> fromAF? hexDigit
+  nibbleOfDecimalDigit? hexDigit <|> nibbleOfHexLetter? hexDigit
 
 @[inline]
 public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=

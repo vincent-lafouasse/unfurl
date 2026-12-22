@@ -4,7 +4,6 @@ import Std.Data.Iterators.Producers.Range
 
 import Base.Bool
 import Base.Option
-public import Unfurl.Core.Cursor
 public import Unfurl.Core.Numeral
 
 namespace Escape
@@ -28,20 +27,20 @@ def tagByteTableData : Array (UInt8 × UInt8) :=
     ('v'.toUInt8, 0x0b),
   ]
 
-def sortByFst (table : Array (UInt8 × UInt8)) :=
+def sortByFst (table : Array (UInt8 × UInt8)) : Array (UInt8 × UInt8) :=
   table.qsort λ (x, _) (y, _) => x < y
 
 def tagByteTable : Array (UInt8 × UInt8) :=
   sortByFst tagByteTableData
 
-def swap (table : Array (UInt8 × UInt8)) :=
+def swap (table : Array (UInt8 × UInt8)) : Array (UInt8 × UInt8) :=
   let (fst, snd) := table.unzip
   Array.zip snd fst
 
 def byteTagTable : Array (UInt8 × UInt8) :=
   sortByFst (swap tagByteTableData)
 
-def isSorted (table : Array UInt8) :=
+def isSorted (table : Array UInt8) : Bool :=
   let growing i := (table[i]! < table[i + 1]! : Bool)
   (0...(table.size - 1)).iter.map growing |>.all id
 

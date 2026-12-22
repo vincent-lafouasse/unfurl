@@ -29,7 +29,7 @@ public def skip (n : Nat) (cursor : Cursor) : Cursor :=
 
 @[inline]
 public def take (n : Nat) (cursor : Cursor) : ByteSlice × Cursor :=
-  (cursor.source.slice (cursor.index) (cursor.index + n), cursor.skip n)
+  (cursor.source.slice cursor.index (cursor.index + n), cursor.skip n)
 
 @[inline]
 public def sliceTo (cursor : Cursor) (stop : Cursor) : ByteSlice :=
