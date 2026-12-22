@@ -1,6 +1,6 @@
 name = "unfurl"
 version = "0.1.0"
-defaultTargets = ["unfurl"]
+defaultTargets = ["unfurl", "unfurl-core"]
 testDriver = "tests"
 
 [[lean_exe]]
