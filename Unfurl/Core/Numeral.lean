@@ -4,6 +4,9 @@ public import Unfurl.Core.ByteSlice
 public import Unfurl.Core.Ascii
 
 import Base.Combinator
+import Base.Option
+import Std.Data.Iterators.Producers.Range
+import Unfurl.Core.Escape
 
 namespace Numeral
 
@@ -33,5 +36,25 @@ public def parseInt (s : ByteSlice) : Int :=
 @[inline]
 public def isIntStartByte :=
   Combinator.either UInt8.isDigit (· == '-')
+
+def isHex (s : ByteSlice) : Bool :=
+  s.startsWith "0x" || s.startsWith "0X"
+
+def isBinary (s : ByteSlice) : Bool :=
+  s.startsWith "0b" || s.startsWith "0B"
+
+public def isUnsigned : ByteSlice → Bool :=
+  Combinator.either isHex isBinary
+
+def digitOfByte? (radix : Nat) (byte : UInt8) : Option Nat :=
+  Escape.nibbleOfHexDigit? byte |>.map UInt8.toNat |>.filter (· < radix)
+
+public def parseUnsigned (s : ByteSlice) : Except ByteSlice Nat :=
+  let radix := if isHex s then 16 else 2
+  let pushDigit (acc i : Nat) : Except ByteSlice Nat :=
+    s[i]?.bind (digitOfByte? radix)
+      |>.map (radix * acc + ·)
+      |>.okOr s[*...=i]
+  if s.size <= 2 then .error s else (2...s.size).iter.foldM pushDigit 0
 
 end Numeral
