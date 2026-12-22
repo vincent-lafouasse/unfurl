@@ -97,7 +97,7 @@ def hexDigits : List (UInt8 × UInt8) :=
     (bytes s).zipIdx.map λ (c, i) => (c, (base + i).toUInt8)
   digits "0123456789" 0 ++ digits "abcdef" 10 ++ digits "ABCDEF" 10
 
-def isLetter (b : UInt8) : Bool :=
+def isTag (b : UInt8) : Bool :=
   simpleEscapes.any (·.fst == b)
 
 def isEscapedByte (b : UInt8) : Bool :=
@@ -107,13 +107,13 @@ def isHexDigit (b : UInt8) : Bool :=
   hexDigits.any (·.fst == b)
 
 def lookupTests : List (String × Bool) :=
-  simpleEscapes.map (λ (l, b) => (s!"byteOfLetter? {renderByte l}", byteOfLetter? l == some b)) ++
-  (allBytes.filter (!isLetter ·)).map (λ b => (s!"byteOfLetter? {renderByte b} is none", byteOfLetter? b == none)) ++
-  simpleEscapes.map (λ (l, b) => (s!"letterOfByte? {renderByte b}", letterOfByte? b == some l)) ++
+  simpleEscapes.map (λ (l, b) => (s!"byteOfTag? {renderByte l}", byteOfTag? l == some b)) ++
+  (allBytes.filter (!isTag ·)).map (λ b => (s!"byteOfTag? {renderByte b} is none", byteOfTag? b == none)) ++
+  simpleEscapes.map (λ (l, b) => (s!"tagOfByte? {renderByte b}", tagOfByte? b == some l)) ++
   (allBytes.filter (!isEscapedByte ·)).map
-    (λ b => (s!"letterOfByte? {renderByte b} is none", letterOfByte? b == none)) ++
-  allBytes.map (λ b => (s!"letterOfByte? {renderByte b} round trips", (letterOfByte? b).bind byteOfLetter? |>.all (· == b))) ++
-  allBytes.map (λ b => (s!"byteOfLetter? {renderByte b} round trips", (byteOfLetter? b).bind letterOfByte? |>.all (· == b))) ++
+    (λ b => (s!"tagOfByte? {renderByte b} is none", tagOfByte? b == none)) ++
+  allBytes.map (λ b => (s!"tagOfByte? {renderByte b} round trips", (tagOfByte? b).bind byteOfTag? |>.all (· == b))) ++
+  allBytes.map (λ b => (s!"byteOfTag? {renderByte b} round trips", (byteOfTag? b).bind tagOfByte? |>.all (· == b))) ++
   hexDigits.map (λ (d, n) => (s!"nibbleOfHexDigit? {renderByte d}", nibbleOfHexDigit? d == some n)) ++
   (allBytes.filter (!isHexDigit ·)).map
     (λ b => (s!"nibbleOfHexDigit? {renderByte b} is none", nibbleOfHexDigit? b == none)) ++
@@ -203,7 +203,7 @@ def hexCases : List Case :=
       valid (if hi == byte '4' && lo == byte '1' then everywhere else once) "hex escape" [backslash, byte 'x', hi, lo] (h * 16 + n)
 
 def unknownEscapeCases : List Case :=
-  (allBytes.filter λ b => !isLetter b && b != byte 'x').flatMap λ b =>
+  (allBytes.filter λ b => !isTag b && b != byte 'x').flatMap λ b =>
     invalid (if b == byte 'q' then everywhere else once) "unknown escape" [backslash, b]
 
 def badFirstHexDigitCases : List Case :=

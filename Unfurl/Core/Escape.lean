@@ -12,7 +12,7 @@ public inductive Error where
   | invalid (lexeme : ByteSlice)
   | unterminated (lexeme : ByteSlice)
 
-def letterByteTableData : Array (UInt8 × UInt8) :=
+def tagByteTableData : Array (UInt8 × UInt8) :=
   #[
     ('"'.toUInt8, '"'.toUInt8),
     ('\''.toUInt8, '\''.toUInt8),
@@ -30,26 +30,26 @@ def letterByteTableData : Array (UInt8 × UInt8) :=
 def sortByFst (table : Array (UInt8 × UInt8)) :=
   table.qsort λ (x, _) (y, _) => x < y
 
-def letterByteTable : Array (UInt8 × UInt8) :=
-  sortByFst letterByteTableData
+def tagByteTable : Array (UInt8 × UInt8) :=
+  sortByFst tagByteTableData
 
 def swap (table : Array (UInt8 × UInt8)) :=
   let (fst, snd) := table.unzip
   Array.zip snd fst
 
-def byteLetterTable : Array (UInt8 × UInt8) :=
-  sortByFst (swap letterByteTableData)
+def byteTagTable : Array (UInt8 × UInt8) :=
+  sortByFst (swap tagByteTableData)
 
 def isSorted (table : Array UInt8) :=
   let growing i := (table[i]! < table[i + 1]! : Bool)
   (0...(table.size - 1)).iter.map growing |>.all id
 
-#guard isSorted byteLetterTable.unzip.fst
+#guard isSorted byteTagTable.unzip.fst
 
-#guard isSorted letterByteTable.unzip.fst
+#guard isSorted tagByteTable.unzip.fst
 
 def tablesAgree : Bool :=
-  letterByteTable == sortByFst (swap byteLetterTable)
+  tagByteTable == sortByFst (swap byteTagTable)
 
 #guard tablesAgree
 
@@ -65,19 +65,19 @@ def bsearch? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
     else none
   iter 0 table.size (Nat.le_refl _)
 
-#guard bsearch? 'a'.toUInt8 letterByteTable == some 0x07
+#guard bsearch? 'a'.toUInt8 tagByteTable == some 0x07
 
-#guard bsearch? 'f'.toUInt8 letterByteTable == some 0x0c
+#guard bsearch? 'f'.toUInt8 tagByteTable == some 0x0c
 
-#guard bsearch? 67 letterByteTable == none
-
-@[inline]
-public def byteOfLetter? (letter : UInt8) : Option UInt8 :=
-  bsearch? letter letterByteTable
+#guard bsearch? 67 tagByteTable == none
 
 @[inline]
-public def letterOfByte? (byte : UInt8) : Option UInt8 :=
-  bsearch? byte byteLetterTable
+public def byteOfTag? (tag : UInt8) : Option UInt8 :=
+  bsearch? tag tagByteTable
+
+@[inline]
+public def tagOfByte? (byte : UInt8) : Option UInt8 :=
+  bsearch? byte byteTagTable
 
 def inRange (range : Std.Rcc UInt8) : UInt8 → Bool :=
   Combinator.both (range.lower ≤ ·) (· ≤ range.upper)
@@ -118,9 +118,9 @@ public def parse (s : ByteSlice) (h : s.front? = some '\\'.toUInt8) : Except Err
 
 @[inline]
 public def render (byte : UInt8) : String :=
-  if let some letter := letterOfByte? byte then
-    let letter := Char.ofUInt8 letter
-    s!"\\{letter}"
+  if let some tag := tagOfByte? byte then
+    let tag := Char.ofUInt8 tag
+    s!"\\{tag}"
   else
     let digits := [byte / 16, byte % 16] |>.map hexDigitOfNibble |>.map Char.ofUInt8
     s!"\\x{digits[0]!}{digits[1]!}"
