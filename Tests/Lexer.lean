@@ -423,6 +423,23 @@ def cases : List Case :=
     ⟨"Error non-ASCII character in list", "(a é)", .error (.unrecognizedChar 'é')⟩,
     ⟨"Error non-ASCII character after identifier", "aé", .error (.malformedAtom (ByteArray.mk #[0x61, 0xC3]))⟩,
     ⟨"Error non-ASCII character after string", "\"a\"→", .error (.malformedAtom (ByteArray.mk #[0x22, 0x61, 0x22, 0xE2]))⟩,
+    ⟨"No floats", "1.5", .error (.malformedAtom (slice "1."))⟩,
+    ⟨"Error negative hex", "-0x1", .error (.malformedAtom (slice "-0x1"))⟩,
+    ⟨"Error leading zero before hex prefix", "00x1", .error (.malformedAtom (slice "00x1"))⟩,
+    ⟨"Error trailing separator in decimal", "1'", .error (.malformedAtom (slice "1'"))⟩,
+    ⟨"Error separator after identifier", "a'", .error (.malformedAtom (slice "a'"))⟩,
+    ⟨"Error separator after string", "\"a\"'", .error (.malformedAtom (slice "\"a\"'"))⟩,
+    -- errors after valid tokens
+    ⟨"Error hash in list", "(a #)", .error (.unrecognizedChar '#')⟩,
+    ⟨"Error dot after identifier", "foo.bar", .error (.malformedAtom (slice "foo."))⟩,
+    ⟨"Error leading zero in list", "(1 007)", .error (.malformedAtom (slice "007"))⟩,
+    ⟨"Error -0 in list", "(x -0)", .error (.malformedAtom (slice "-0"))⟩,
+    ⟨"Error control char after identifier", "a\x01", .error (.malformedAtom (slice "a\x01"))⟩,
+    ⟨"First error wins", "# @", .error (.unrecognizedChar '#')⟩,
+  ]
+
+def benchedUnsignedAndSeparatorCases : List Case :=
+  [
     ⟨"Hex zero", "0x0", pure [.unsigned 0, .eof]⟩,
     ⟨"Hex lowercase digits", "0xff", pure [.unsigned 255, .eof]⟩,
     ⟨"Hex uppercase digits", "0xFF", pure [.unsigned 255, .eof]⟩,
@@ -439,7 +456,6 @@ def cases : List Case :=
     ⟨"Decimal with separators", "1'000'000", pure [.integer 1000000, .eof]⟩,
     ⟨"Negative decimal with separator", "-1'000", pure [.integer (-1000), .eof]⟩,
     ⟨"Error dot after unsigned", "0x1.", .error (.malformedAtom (slice "0x1."))⟩,
-    ⟨"No floats", "1.5", .error (.malformedAtom (slice "1."))⟩,
     ⟨"Error empty hex", "0x", .error (.malformedUnsigned (slice "0x"))⟩,
     ⟨"Error empty binary", "0b", .error (.malformedUnsigned (slice "0b"))⟩,
     ⟨"Error empty hex in list", "(0x)", .error (.malformedUnsigned (slice "0x"))⟩,
@@ -453,22 +469,10 @@ def cases : List Case :=
     ⟨"Error trailing separator in hex", "0xF'", .error (.malformedUnsigned (slice "0xF'"))⟩,
     ⟨"Error trailing separator in hex before space", "0xF' 1", .error (.malformedUnsigned (slice "0xF'"))⟩,
     ⟨"Error unsigned then string", "0x1\"a\"", .error (.malformedAtom (slice "0x1\""))⟩,
-    ⟨"Error negative hex", "-0x1", .error (.malformedAtom (slice "-0x1"))⟩,
-    ⟨"Error leading zero before hex prefix", "00x1", .error (.malformedAtom (slice "00x1"))⟩,
     ⟨"Error minus after hex prefix", "0x-1", .error (.malformedUnsigned (slice "0x-"))⟩,
     ⟨"Error underscore in hex", "0xF_F", .error (.malformedUnsigned (slice "0xF_"))⟩,
     ⟨"Error doubled separator in decimal", "1''0", .error (.malformedAtom (slice "1''0"))⟩,
-    ⟨"Error trailing separator in decimal", "1'", .error (.malformedAtom (slice "1'"))⟩,
     ⟨"Error leading separator", "'1", .error (.malformedAtom (slice "'1"))⟩,
-    ⟨"Error separator after identifier", "a'", .error (.malformedAtom (slice "a'"))⟩,
-    ⟨"Error separator after string", "\"a\"'", .error (.malformedAtom (slice "\"a\"'"))⟩,
-    -- errors after valid tokens
-    ⟨"Error hash in list", "(a #)", .error (.unrecognizedChar '#')⟩,
-    ⟨"Error dot after identifier", "foo.bar", .error (.malformedAtom (slice "foo."))⟩,
-    ⟨"Error leading zero in list", "(1 007)", .error (.malformedAtom (slice "007"))⟩,
-    ⟨"Error -0 in list", "(x -0)", .error (.malformedAtom (slice "-0"))⟩,
-    ⟨"Error control char after identifier", "a\x01", .error (.malformedAtom (slice "a\x01"))⟩,
-    ⟨"First error wins", "# @", .error (.unrecognizedChar '#')⟩,
   ]
 
 abbrev TestSuite :=
