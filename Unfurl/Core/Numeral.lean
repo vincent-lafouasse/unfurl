@@ -31,7 +31,7 @@ public def parseInt (s : ByteSlice) : Int :=
   sign * parseNat s
 
 @[inline]
-public def isIntStartByte :=
+public def isIntStartByte : UInt8 → Bool :=
   Combinator.either UInt8.isDigit (· == '-')
 
 end Numeral

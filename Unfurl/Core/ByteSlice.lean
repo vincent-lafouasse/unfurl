@@ -15,19 +15,19 @@ public def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
 @[inline]
-public def take (n : Nat) (s : ByteSlice) :=
+public def take (n : Nat) (s : ByteSlice) : ByteSlice :=
   s[*...n]
 
 @[inline]
-public def drop (n : Nat) (s : ByteSlice) :=
+public def drop (n : Nat) (s : ByteSlice) : ByteSlice :=
   s[n...*]
 
 @[inline]
-public def pop (s : ByteSlice) :=
+public def pop (s : ByteSlice) : ByteSlice :=
   s.take (s.size - 1)
 
 @[inline]
-public def popFront (s : ByteSlice) :=
+public def popFront (s : ByteSlice) : ByteSlice :=
   s.drop 1
 
 @[inline]
@@ -35,7 +35,7 @@ public def get? (i : Nat) (s : ByteSlice) : Option UInt8 :=
   if h : i < s.size then some s[i] else none
 
 @[inline]
-public def front? (s : ByteSlice) :=
+public def front? (s : ByteSlice) : Option UInt8 :=
   s[0]?
 
 public partial def foldl {α : Type u} (f : α → UInt8 → α) (init : α) (s : ByteSlice) : α :=

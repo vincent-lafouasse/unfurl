@@ -8,11 +8,11 @@ import Base.Combinator
 namespace CIdentifier
 
 @[inline]
-public def isStartByte :=
+public def isStartByte : UInt8 → Bool :=
   Combinator.either UInt8.isAlpha (· == '_')
 
 @[inline]
-public def isBodyByte :=
+public def isBodyByte : UInt8 → Bool :=
   Combinator.either isStartByte UInt8.isDigit
 
 public def isValid (s : ByteSlice) : Bool :=

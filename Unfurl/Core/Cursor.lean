@@ -63,19 +63,19 @@ public def peekingAtChar (c : Char) (cursor : Cursor) : Bool :=
 public def peek? (cursor : Cursor) : Option UInt8 :=
   cursor.advance.front?
 
-public partial def advanceWhile (pred : Cursor → Bool) (cursor : Cursor) :=
+public partial def advanceWhile (pred : Cursor → Bool) (cursor : Cursor) : Cursor :=
   if not cursor.atEnd && pred cursor then cursor.advance.advanceWhile pred else cursor
 
 @[inline]
-public def advanceWhileByte (pred : UInt8 → Bool) (cursor : Cursor) :=
+public def advanceWhileByte (pred : UInt8 → Bool) (cursor : Cursor) : Cursor :=
   cursor.advanceWhile (·.frontSatisfies pred)
 
 @[inline]
-public def skipWhitespace (cursor : Cursor) :=
+public def skipWhitespace (cursor : Cursor) : Cursor :=
   cursor.advanceWhileByte UInt8.isWhitespace
 
 @[inline]
-public def skipLine (cursor : Cursor) :=
+public def skipLine (cursor : Cursor) : Cursor :=
   cursor.advanceWhileByte (· != '\n') |>.advance
 
 @[inline]
