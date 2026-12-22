@@ -57,19 +57,19 @@ instance : ToString Error where
 namespace Atom
 
 -- proof that it starts on a quote ? termination proof ?
-partial def gatherString (l : Cursor) : Except Error (ByteSlice × Cursor) := do
-  let rec gotoClosingQuote (l : Cursor) : Option Cursor := do
-    if l.atEnd then none
-    if l.lookingAtChar '"' then return l
-    if l.lookingAtChar '\n' then none
-    if l.lookingAtString "\\\n" then none
-    if l.lookingAtChar '\\'
-    then gotoClosingQuote l.advance.advance
-    else gotoClosingQuote l.advance
-  let some endCursor := gotoClosingQuote l.advance | throw (.unterminatedString l.index)
-  let l := l.advance
-  let (lexeme, _) := l.take (endCursor.index - l.index)
-  pure (lexeme, endCursor.advance)
+partial def gatherString (cursor : Cursor) : Except Error (ByteSlice × Cursor) := do
+  let rec gotoClosingQuote (cursor : Cursor) : Option Cursor := do
+    if cursor.atEnd then none
+    if cursor.lookingAtChar '"' then return cursor
+    if cursor.lookingAtChar '\n' then none
+    if cursor.lookingAtString "\\\n" then none
+    if cursor.lookingAtChar '\\'
+    then gotoClosingQuote cursor.advance.advance
+    else gotoClosingQuote cursor.advance
+  let some closingQuote := gotoClosingQuote cursor.advance | throw (.unterminatedString cursor.index)
+  let cursor := cursor.advance
+  let (lexeme, _) := cursor.take (closingQuote.index - cursor.index)
+  pure (lexeme, closingQuote.advance)
 
 partial def validateString (lexeme : ByteSlice) : Except Error Unit := do
   let some ⟨c, h⟩ := lexeme.front?.attach | return ()
@@ -85,10 +85,10 @@ partial def validateString (lexeme : ByteSlice) : Except Error Unit := do
     validateString lexeme.popFront
 
 -- todo: proof that it starts on a quote
-def parseString (l : Cursor) : Except Error (Token × Cursor) := do
-  let (lexeme, endCursor) ← gatherString l
+def parseString (cursor : Cursor) : Except Error (Token × Cursor) := do
+  let (lexeme, pastEnd) ← gatherString cursor
   let () ← validateString lexeme
-  pure (.string lexeme, endCursor)
+  pure (.string lexeme, pastEnd)
 
 @[inline]
 def isWordByte : UInt8 → Bool :=
@@ -99,55 +99,55 @@ def isSeparatorByte : UInt8 → Bool :=
   Combinator.either UInt8.isWhitespace (byteInString "();")
 
 @[inline]
-def gatherWord (l : Cursor) : Option (ByteSlice × Cursor) :=
-  let pastEnd := l.advanceWhileByte isWordByte
-  let len := pastEnd.index - l.index
-  (len != 0).then λ () => l.take len
+def gatherWord (cursor : Cursor) : Option (ByteSlice × Cursor) :=
+  let pastEnd := cursor.advanceWhileByte isWordByte
+  let len := pastEnd.index - cursor.index
+  (len != 0).then λ () => cursor.take len
 
 def wordToToken (start : UInt8) (lexeme : ByteSlice) : Except Error Token :=
-  if Numeral.isIntStartByte start then
-    Numeral.isValidInt lexeme
-      |>.then (λ () => Token.integer <| Numeral.parseInt lexeme)
-      |>.okOr (.malformedAtom lexeme)
-  else
-    CIdentifier.isValid lexeme
-      |>.thenSome (.identifier lexeme)
-      |>.okOr (.malformedAtom lexeme)
+  let token? :=
+    if Numeral.isIntStartByte start then
+      Numeral.isValidInt lexeme
+        |>.then λ () => Token.integer <| Numeral.parseInt lexeme
+    else
+      CIdentifier.isValid lexeme
+        |>.thenSome (.identifier lexeme)
+  token?.okOr (.malformedAtom lexeme)
 
-def parseWord (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
-  let start := l.front?.get h
-  let some (lexeme, pastEnd) := gatherWord l |
-    throw <| l.frontAsUnicode?.elim (.malformedCharacter start) .unrecognizedChar
+def parseWord (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) := do
+  let start := cursor.front?.get h
+  let some (lexeme, pastEnd) := gatherWord cursor |
+    throw <| cursor.frontAsUnicode?.elim (.malformedCharacter start) .unrecognizedChar
   let token ← wordToToken start lexeme
   pure (token, pastEnd)
 
-def parseToken (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) :=
-  if l.lookingAtChar '"' then parseString l else parseWord l h
+def parseToken (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) :=
+  if cursor.lookingAtChar '"' then parseString cursor else parseWord cursor h
 
-def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
-  let (token, pastEnd) ← parseToken l h
+def parse (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) := do
+  let (token, pastEnd) ← parseToken cursor h
   let some nextChar := pastEnd.front? | return (token, pastEnd)
   if isSeparatorByte nextChar then
     pure (token, pastEnd)
   else
-    let len := 1 + pastEnd.index - l.index
-    let badLexeme := l.take len |>.fst
+    let len := 1 + pastEnd.index - cursor.index
+    let badLexeme := cursor.take len |>.fst
     throw (.malformedAtom badLexeme)
 
 end Atom
 
-partial def skipTrivia (l : Cursor) : Cursor :=
-  let l := if l.lookingAtChar ';' then l.skipToColumn1 else l
-  let l := l.skipWhitespace
-  if l.lookingAtChar ';' then skipTrivia l else l
+partial def skipTrivia (cursor : Cursor) : Cursor :=
+  let cursor := if cursor.lookingAtChar ';' then cursor.skipLine else cursor
+  let cursor := cursor.skipWhitespace
+  if cursor.lookingAtChar ';' then skipTrivia cursor else cursor
 
-def nextToken (l : Cursor) : Except Error (Token × Cursor) := do
-  let l := skipTrivia l
-  let some ⟨c, h⟩ := l.front?.attach | return (.eof, l)
-  let h : l.front?.isSome := Option.isSome_of_eq_some h
+def nextToken (cursor : Cursor) : Except Error (Token × Cursor) := do
+  let cursor := skipTrivia cursor
+  let some ⟨c, h⟩ := cursor.front?.attach | return (.eof, cursor)
+  let h : cursor.front?.isSome := Option.isSome_of_eq_some h
   match (c : Char) with
-  | '(' => pure (.leftParen, l.advance)
-  | ')' => pure (.rightParen, l.advance)
-  | _ => Atom.parse l h
+  | '(' => pure (.leftParen, cursor.advance)
+  | ')' => pure (.rightParen, cursor.advance)
+  | _ => Atom.parse cursor h
 
 end SExpr

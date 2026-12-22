@@ -101,7 +101,7 @@ def toUpper (x : UInt8) :=
   x |> Char.ofUInt8 |> Char.toUpper |>.toUInt8
 
 def fromAF? x :=
-  let x := toUpper x;
+  let x := toUpper x
   inRange (asciiA...=asciiF) x |>.thenSome (10 + x - asciiA)
 
 @[inline]
