@@ -38,7 +38,7 @@ inductive Error where
   | unterminatedEscape (lexeme : ByteSlice)
   deriving BEq
 
-def transmuteEscapeError (err : Escape.Error) : Error :=
+def Error.ofEscape (err : Escape.Error) : Error :=
   match err with
   | .invalid lexeme => .invalidEscape lexeme
   | .unterminated lexeme => .unterminatedEscape lexeme
@@ -72,7 +72,7 @@ partial def gatherString (cursor : Cursor) : Except Error (ByteSlice × Cursor) 
 partial def validateString (s : ByteSlice) : Except Error Unit := do
   if s.isEmpty then return ()
   if h : s.front? = some '\\'.toUInt8 then
-    let (_, rest) ← Escape.parse s h |>.mapError transmuteEscapeError
+    let (_, rest) ← Escape.parse s h |>.mapError Error.ofEscape
     validateString rest
   else
     validateString s.popFront
