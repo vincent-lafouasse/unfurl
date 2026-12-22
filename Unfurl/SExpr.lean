@@ -72,12 +72,7 @@ partial def gatherString (cursor : Cursor) : Except Error (ByteSlice × Cursor) 
   pure (lexeme, closingQuote.advance)
 
 partial def validateString (lexeme : ByteSlice) : Except Error Unit := do
-  let some ⟨c, h⟩ := lexeme.front?.attach | return ()
-  if h' : c == '\\'.toUInt8 then
-    have h : lexeme.front? = some '\\'.toUInt8 := by
-      rw [beq_iff_eq] at h'
-      rw [h'] at h
-      exact h
+  if h : lexeme.front? = some '\\'.toUInt8 then
     match Escape.parse lexeme h with
     | .ok (_, lexeme) => validateString lexeme
     | .error err => throw (transmuteEscapeError err)
