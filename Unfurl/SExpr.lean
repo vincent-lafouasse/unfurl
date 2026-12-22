@@ -56,6 +56,10 @@ def isGatherByte : UInt8 → Bool :=
   Combinator.either UInt8.isAlphanum (byteInString "\"_-")
 
 @[inline]
+def isSeparatorByte : UInt8 → Bool :=
+  Combinator.either UInt8.isWhitespace (byteInString "\"()")
+
+@[inline]
 def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := l.advanceWhileByte isGatherByte
   let len := pastEnd.index - l.index
