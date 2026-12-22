@@ -113,8 +113,15 @@ public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
   let nibble := nibble &&& 0x0f
   if nibble < 10 then ascii0 + nibble else 'a'.toUInt8 + nibble - 10
 
-public def parse (s : ByteSlice) (h : s.front? = some '\\'.toUInt8) : Except Error (UInt8 × ByteSlice) :=
-  sorry
+public def parse (s : ByteSlice) (_h : s.front? = some '\\'.toUInt8) : Except Error (UInt8 × ByteSlice) := do
+  let some tag := s[1]? | throw (.unterminated s)
+  if let some byte := byteOfTag? tag then return (byte, s.slice 2)
+  if tag != 'x' then throw (.invalid s[*...2])
+  let some msDigit := s[2]? | throw (.unterminated s)
+  let some lsDigit := s[3]? | throw (.unterminated s)
+  let some msn := nibbleOfHexDigit? msDigit | throw (.invalid s[*...3])
+  let some lsn := nibbleOfHexDigit? lsDigit | throw (.invalid s[*...4])
+  pure (msn * 16 + lsn, s.slice 4)
 
 @[inline]
 public def render (byte : UInt8) : String :=
