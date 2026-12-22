@@ -4,6 +4,8 @@ This document specifies the lexer: which bytes form which tokens, and which erro
 
 The earlier TOML dialect is in [toml/dialect.md](toml/dialect.md). It is planned again, but not current.
 
+Two parts of this document are planned but not implemented yet: [unsigned](#unsigned) tokens and `'` digit separators. Until then, `0xff` is a malformed atom, and `'` is not an atom byte.
+
 ## Encoding
 
 The input is a sequence of bytes. Outside strings and comments, only ASCII is meaningful. Inside strings and comments, any byte is allowed (see [Strings](#strings) and [Comments](#comments)).
@@ -18,7 +20,7 @@ The only line terminator is `\n`. CRLF input works: outside strings `\r` is whit
 | right paren | `)` |
 | identifier | `[A-Za-z_][A-Za-z0-9_]*` |
 | integer | `0` or `-?[1-9][0-9]*`, any magnitude, see [Integers](#integers) |
-| unsigned | `0x` hex digits or `0b` binary digits, any magnitude, see [Unsigned](#unsigned) |
+| unsigned | `0x` hex digits or `0b` binary digits, any magnitude, planned, see [Unsigned](#unsigned) |
 | string | `"` … `"`, see [Strings](#strings) |
 | eof | end of input |
 
@@ -28,7 +30,7 @@ Whitespace is space, `\t`, `\r` and `\n`. Vertical tab and form feed are not whi
 (foo 123 -4 "bar")   ; ( foo 123 -4 "bar" )
 _a_b                  ; identifier
 0  -42  123456789012345678901234567890   ; integers
-0xff  0b101                               ; unsigned
+0xff  0b101                               ; unsigned (planned)
 ```
 
 There are no floats.
@@ -57,7 +59,7 @@ a'       ; malformedAtom a'
 
 Integers are signed decimal, with no bound at lexing time: range checks happen after lexing. Leading zeros and `-0` are rejected.
 
-C23 digit separators are allowed: a `'` between two digits, as in `1'000'000`. A separator that is leading, trailing or doubled makes the run a malformed atom.
+Planned: C23 digit separators are allowed, a `'` between two digits, as in `1'000'000`. A separator that is leading, trailing or doubled makes the run a malformed atom.
 
 ```
 1'000'000   ; integer 1000000
@@ -67,6 +69,8 @@ C23 digit separators are allowed: a `'` between two digits, as in `1'000'000`. A
 ```
 
 ## Unsigned
+
+Planned, not implemented yet.
 
 An unsigned is `0x` or `0X` followed by hex digits (either case), or `0b` or `0B` followed by binary digits. It is never negative, has no suffix, and has no bound at lexing time. Leading zeros after the prefix are allowed.
 
@@ -211,7 +215,7 @@ A byte that cannot start a token is reported immediately:
 | `unrecognizedChar` | the character |
 | `malformedCharacter` | the first byte of the invalid UTF-8 sequence |
 | `malformedAtom` | the lexeme |
-| `malformedUnsigned` | the lexeme, from the prefix through the bad byte |
+| `malformedUnsigned` (planned) | the lexeme, from the prefix through the bad byte |
 | `unterminatedString` | the byte offset of the opening quote |
 | `invalidEscape` | the lexeme, from `\` through the bad byte |
 | `unterminatedEscape` | the lexeme, from `\` up to the closing quote |
