@@ -32,6 +32,10 @@ public def take (n : Nat) (cursor : Cursor) : ByteSlice × Cursor :=
   (cursor.source.slice (cursor.index) (cursor.index + n), cursor.skip n)
 
 @[inline]
+public def sliceTo (cursor : Cursor) (stop : Cursor) : ByteSlice :=
+  cursor.source.slice cursor.index stop.index
+
+@[inline]
 public def front? (cursor : Cursor) : Option UInt8 :=
   cursor.source[cursor.index]?
 

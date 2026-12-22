@@ -67,17 +67,15 @@ partial def gatherString (cursor : Cursor) : Except Error (ByteSlice × Cursor) 
     then gotoClosingQuote cursor.advance.advance
     else gotoClosingQuote cursor.advance
   let some closingQuote := gotoClosingQuote cursor.advance | throw (.unterminatedString cursor.index)
-  let cursor := cursor.advance
-  let (lexeme, _) := cursor.take (closingQuote.index - cursor.index)
-  pure (lexeme, closingQuote.advance)
+  pure (cursor.advance.sliceTo closingQuote, closingQuote.advance)
 
-partial def validateString (lexeme : ByteSlice) : Except Error Unit := do
-  if h : lexeme.front? = some '\\'.toUInt8 then
-    match Escape.parse lexeme h with
-    | .ok (_, rest) => validateString rest
-    | .error err => throw (transmuteEscapeError err)
+partial def validateString (s : ByteSlice) : Except Error Unit := do
+  if s.isEmpty then return ()
+  if h : s.front? = some '\\'.toUInt8 then
+    let (_, rest) ← Escape.parse s h |>.mapError transmuteEscapeError
+    validateString rest
   else
-    validateString lexeme.popFront
+    validateString s.popFront
 
 -- todo: proof that it starts on a quote
 def parseString (cursor : Cursor) : Except Error (Token × Cursor) := do
@@ -96,8 +94,8 @@ def isSeparatorByte : UInt8 → Bool :=
 @[inline]
 def gatherWord (cursor : Cursor) : Option (ByteSlice × Cursor) :=
   let pastEnd := cursor.advanceWhileByte isWordByte
-  let len := pastEnd.index - cursor.index
-  (len != 0).then λ () => cursor.take len
+  let lexeme := cursor.sliceTo pastEnd
+  (!lexeme.isEmpty).thenSome (lexeme, pastEnd)
 
 def wordToToken (start : UInt8) (lexeme : ByteSlice) : Except Error Token :=
   let token? :=
@@ -121,20 +119,16 @@ def parseToken (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Toke
 
 def parse (cursor : Cursor) (h : cursor.front?.isSome) : Except Error (Token × Cursor) := do
   let (token, pastEnd) ← parseToken cursor h
-  let some nextChar := pastEnd.front? | return (token, pastEnd)
-  if isSeparatorByte nextChar then
+  if pastEnd.front?.all isSeparatorByte then
     pure (token, pastEnd)
   else
-    let len := 1 + pastEnd.index - cursor.index
-    let badLexeme := cursor.take len |>.fst
-    throw (.malformedAtom badLexeme)
+    throw (.malformedAtom (cursor.sliceTo pastEnd.advance))
 
 end Atom
 
 partial def skipTrivia (cursor : Cursor) : Cursor :=
-  let cursor := if cursor.lookingAtChar ';' then cursor.skipLine else cursor
   let cursor := cursor.skipWhitespace
-  if cursor.lookingAtChar ';' then skipTrivia cursor else cursor
+  if cursor.lookingAtChar ';' then skipTrivia cursor.skipLine else cursor
 
 def nextToken (cursor : Cursor) : Except Error (Token × Cursor) := do
   let cursor := skipTrivia cursor
