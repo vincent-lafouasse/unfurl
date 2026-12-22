@@ -54,16 +54,17 @@ def tablesAgree : Bool :=
 #guard tablesAgree
 
 def bsearch? (key : UInt8) (table : Array (UInt8 × UInt8)) : Option UInt8 :=
-  let rec iter (lo hi : Nat) (h : hi ≤ table.size) : Option UInt8 :=
+  go 0 table.size (Nat.le_refl _)
+where
+  go (lo hi : Nat) (h : hi ≤ table.size) : Option UInt8 :=
     if hlt : lo < hi then
       let mid := lo + (hi - lo) / 2
       have hm : mid < table.size := by omega
       match compare table[mid].fst key with
-      | .lt => iter (mid + 1) hi h
-      | .gt => iter lo mid (by omega)
+      | .lt => go (mid + 1) hi h
+      | .gt => go lo mid (by omega)
       | .eq => some table[mid].snd
     else none
-  iter 0 table.size (Nat.le_refl _)
 
 #guard bsearch? 'a'.toUInt8 tagByteTable == some 0x07
 
