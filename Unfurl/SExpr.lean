@@ -92,7 +92,7 @@ def parseString (l : Cursor) : Except Error (Token × Cursor) := do
 
 @[inline]
 def isWordByte : UInt8 → Bool :=
-  Combinator.either UInt8.isAlphanum (byteInString "_-")
+  Combinator.either UInt8.isAlphanum (byteInString "_-'")
 
 @[inline]
 def isSeparatorByte : UInt8 → Bool :=

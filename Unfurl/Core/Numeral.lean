@@ -10,9 +10,13 @@ import Unfurl.Core.Escape
 
 namespace Numeral
 
+def separatesDigits (firstDigit : Nat) (s : ByteSlice) (i : Nat) : Bool :=
+  let isQuote (i : Nat) := s[i]? == some '\''.toUInt8
+  isQuote i && firstDigit < i && !isQuote (i - 1) && i + 1 < s.size
+
 public def isValidNat (s : ByteSlice) : Bool :=
   let badLeadingZero := s.size > 1 && s.startsWith "0"
-  let allDigits := s.all UInt8.isDigit
+  let allDigits := (0...s.size).iter.all λ i => s[i]?.any UInt8.isDigit || separatesDigits 0 s i
   s.size != 0 && allDigits && not badLeadingZero
 
 public def isValidInt (s : ByteSlice) : Bool :=
@@ -26,7 +30,7 @@ public def isValidInt (s : ByteSlice) : Bool :=
 @[inline]
 public def parseNat (s : ByteSlice) : Nat :=
   let fromAscii (c : UInt8) : Nat := (c - '0'.toUInt8).toNat
-  ByteSlice.foldl (λ acc byte => 10 * acc + fromAscii byte) 0 s
+  ByteSlice.foldl (λ acc byte => if byte == '\'' then acc else 10 * acc + fromAscii byte) 0 s
 
 @[inline]
 public def parseInt (s : ByteSlice) : Int :=
@@ -52,9 +56,11 @@ def digitOfByte? (radix : Nat) (byte : UInt8) : Option Nat :=
 public def parseUnsigned (s : ByteSlice) : Except ByteSlice Nat :=
   let radix := if isHex s then 16 else 2
   let pushDigit (acc i : Nat) : Except ByteSlice Nat :=
-    s[i]?.bind (digitOfByte? radix)
-      |>.map (radix * acc + ·)
-      |>.okOr s[*...=i]
+    if separatesDigits 2 s i then .ok acc
+    else
+      s[i]?.bind (digitOfByte? radix)
+        |>.map (radix * acc + ·)
+        |>.okOr s[*...=i]
   if s.size <= 2 then .error s else (2...s.size).iter.foldM pushDigit 0
 
 end Numeral
