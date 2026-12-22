@@ -118,8 +118,8 @@ public def parse (s : ByteSlice) (_h : s.front? = some '\\'.toUInt8) : Except Er
   if let some byte := byteOfTag? tag then return (byte, s.slice 2)
   if tag != 'x' then throw (.invalid s[*...2])
   let some msDigit := s[2]? | throw (.unterminated s)
-  let some lsDigit := s[3]? | throw (.unterminated s)
   let some msn := nibbleOfHexDigit? msDigit | throw (.invalid s[*...3])
+  let some lsDigit := s[3]? | throw (.unterminated s)
   let some lsn := nibbleOfHexDigit? lsDigit | throw (.invalid s[*...4])
   pure (msn * 16 + lsn, s.slice 4)
 
