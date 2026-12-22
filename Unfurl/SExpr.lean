@@ -89,9 +89,17 @@ def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) :=
 
 end Atom
 
-def gatherString (l : Cursor) : Except Error (ByteSlice × Cursor) := do
-  let endCursor := l.advance.advanceWhileByte (· != '"')
-  if endCursor.atEnd then throw (.unterminatedString l.index)
+-- todo: proof that it starts on a quote
+partial def gatherString (l : Cursor) : Except Error (ByteSlice × Cursor) := do
+  let rec gotoClosingQuote (l : Cursor) : Option Cursor := do
+    if l.atEnd then none
+    if l.lookingAtChar '"' then return l
+    if l.lookingAtChar '\n' then none
+    if l.lookingAtString "\\\n" then none
+    if l.lookingAtChar '\\'
+    then gotoClosingQuote l.advance.advance
+    else gotoClosingQuote l.advance
+  let some endCursor := gotoClosingQuote l.advance | throw (.unterminatedString l.index)
   let l := l.advance
   let (lexeme, _) := l.take (endCursor.index - l.index)
   pure (lexeme, endCursor.advance)
@@ -99,6 +107,7 @@ def gatherString (l : Cursor) : Except Error (ByteSlice × Cursor) := do
 def validateString (lexeme : ByteSlice) : Except Error Unit :=
   sorry
 
+-- todo: proof that it starts on a quote
 def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   let (lexeme, endCursor) ← gatherString l
   pure (.string lexeme, endCursor)
