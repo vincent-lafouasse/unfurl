@@ -76,4 +76,8 @@ public def skipWhitespace (l : Cursor) :=
 public def skipToColumn1 (l : Cursor) :=
   l.advanceWhileByte (· != '\n') |>.advance
 
+@[inline]
+public def frontAsUnicode? (l : Cursor) : Option Char :=
+  l.source.byteArray.utf8DecodeChar? (l.source.start + l.index)
+
 end Cursor

@@ -76,7 +76,9 @@ def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
 
 def parse (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Cursor) := do
   let start := l.front?.get h
-  let some (lexeme, pastEnd) := gatherAtom l | throw (.unrecognizedChar start)
+  let some (lexeme, pastEnd) := gatherAtom l |
+    let start := l.frontAsUnicode?.getD start
+    throw (.unrecognizedChar start)
   let some token := toToken? start lexeme | throw (.malformedAtom lexeme)
   let some nextChar := pastEnd.front? | return (token, pastEnd)
   if isSeparatorByte nextChar then
