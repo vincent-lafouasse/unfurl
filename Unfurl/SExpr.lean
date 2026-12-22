@@ -74,7 +74,7 @@ partial def gatherString (cursor : Cursor) : Except Error (ByteSlice × Cursor) 
 partial def validateString (lexeme : ByteSlice) : Except Error Unit := do
   if h : lexeme.front? = some '\\'.toUInt8 then
     match Escape.parse lexeme h with
-    | .ok (_, lexeme) => validateString lexeme
+    | .ok (_, rest) => validateString rest
     | .error err => throw (transmuteEscapeError err)
   else
     validateString lexeme.popFront
