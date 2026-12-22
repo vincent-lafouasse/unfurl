@@ -53,11 +53,11 @@ namespace Atom
 
 @[inline]
 def isGatherByte : UInt8 → Bool :=
-  Combinator.either UInt8.isAlphanum (byteInString "\"_-")
+  Combinator.either UInt8.isAlphanum (byteInString "_-")
 
 @[inline]
 def isSeparatorByte : UInt8 → Bool :=
-  Combinator.either UInt8.isWhitespace (byteInString "\"()")
+  Combinator.either UInt8.isWhitespace (byteInString "();")
 
 @[inline]
 def gatherAtom (l : Cursor) : Option (ByteSlice × Cursor) :=
@@ -77,7 +77,15 @@ def toToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
 def parse (start : UInt8) (l : Cursor) : Except Error (Token × Cursor) := do
   let some (lexeme, pastEnd) := gatherAtom l | throw (.unrecognizedChar start)
   let some token := toToken? start lexeme | throw (.malformedAtom lexeme)
-  pure (token, pastEnd)
+  match pastEnd.front? with
+  | none => pure (token, pastEnd)
+  | some c =>
+    if isSeparatorByte c then
+      pure (token, pastEnd)
+    else
+      let len := lexeme.size + 1
+      let badLexeme := l.take len |>.fst
+      throw (.malformedAtom badLexeme)
 
 end Atom
 
