@@ -38,6 +38,11 @@ inductive Error where
   | unterminatedEscape (lexeme : ByteSlice)
   deriving BEq
 
+def transmuteEscapeError (err : Escape.Error) : Error :=
+  match err with
+  | .invalid lexeme => .invalidEscape lexeme
+  | .unterminated lexeme => .unterminatedEscape lexeme
+
 instance : ToString Error where
   toString err :=
     match err with
@@ -104,12 +109,23 @@ partial def gatherString (l : Cursor) : Except Error (ByteSlice × Cursor) := do
   let (lexeme, _) := l.take (endCursor.index - l.index)
   pure (lexeme, endCursor.advance)
 
-def validateString (lexeme : ByteSlice) : Except Error Unit :=
-  sorry
+partial def validateString (lexeme : ByteSlice) : Except Error Unit := do
+  let some ⟨c, h⟩ := lexeme.front?.attach | return ()
+  if h' : c == '\\'.toUInt8 then
+    have h : lexeme.front? = some '\\'.toUInt8 := by
+      rw [beq_iff_eq] at h'
+      rw [h'] at h
+      exact h
+    match Escape.parse lexeme h with
+    | .ok (_, lexeme) => validateString lexeme
+    | .error err => throw (transmuteEscapeError err)
+  else
+    validateString lexeme.popFront
 
 -- todo: proof that it starts on a quote
 def parseString (l : Cursor) : Except Error (Token × Cursor) := do
   let (lexeme, endCursor) ← gatherString l
+  let () ← validateString lexeme
   pure (.string lexeme, endCursor)
 
 partial def skipTrivia (l : Cursor) : Cursor :=
