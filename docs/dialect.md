@@ -106,12 +106,14 @@ Inside a string, a raw `\n` is an error. Every other byte, including `\r`, tab, 
 "a\nb"     ; string a\nb, the escape kept verbatim
 ```
 
-A string that reaches end of input or a raw `\n` without a closing `"` is `unterminatedString`, positioned at its opening quote.
+A string that reaches end of input or a raw `\n` without a closing `"` is `unterminatedString`, positioned at its opening quote. This takes precedence over any error in its escapes, which are only read once the closing quote is found.
 
 ```
 "abc        ; unterminatedString 0
 (foo "abc   ; unterminatedString 5
 "a⏎b"       ; unterminatedString 0   (⏎ is a raw newline)
+"\q          ; unterminatedString 0
+"\x4⏎"      ; unterminatedString 0
 ```
 
 ## Escapes
@@ -147,15 +149,12 @@ Errors stop at the first bad byte and include it in the lexeme. The byte that cu
 | `\q`, `\X41`, `\?`, `\` + space | `invalidEscape`, lexeme `\` + that byte |
 | `\xg0`, `\x 1` | `invalidEscape`, lexeme `\x` + the bad byte |
 | `\x0g` | `invalidEscape`, lexeme `\x0g` |
-| `\` then `\n` or end of input | `unterminatedEscape`, lexeme `\` |
-| `\x` then `"`, `\n` or end of input | `unterminatedEscape`, lexeme `\x` |
-| `\x4` then `"`, `\n` or end of input | `unterminatedEscape`, lexeme `\x4` |
+| `\x` then the closing `"` | `unterminatedEscape`, lexeme `\x` |
+| `\x4` then the closing `"` | `unterminatedEscape`, lexeme `\x4` |
 
 `\"` is a valid escape, so `"a\"` is an unterminated string, not an unterminated escape.
 
-There are no line continuations: a `\` followed by a raw `\n` is `unterminatedEscape`. To split a long string across lines, write consecutive strings separated by whitespace or comments, as in `"abc" "def"`. They lex as separate tokens and the parser joins them. Adjoined strings (`"abc""def"`) are still a malformed atom.
-
-With CRLF input, a `\` at the end of a line sees `\r` first and gives `invalidEscape` with lexeme `\` + CR.
+There are no line continuations: a `\` followed by a raw `\n` is `unterminatedString`. To split a long string across lines, write consecutive strings separated by whitespace or comments, as in `"abc" "def"`. They lex as separate tokens and the parser joins them. Adjoined strings (`"abc""def"`) are still a malformed atom.
 
 The first error in a string wins: `"\q\z"` reports `\q`.
 
@@ -215,6 +214,6 @@ A byte that cannot start a token is reported immediately:
 | `malformedUnsigned` | the lexeme, from the prefix through the bad byte |
 | `unterminatedString` | the byte offset of the opening quote |
 | `invalidEscape` | the lexeme, from `\` through the bad byte |
-| `unterminatedEscape` | the lexeme, from `\` up to where it was cut short |
+| `unterminatedEscape` | the lexeme, from `\` up to the closing quote |
 
 Lexing stops at the first error.

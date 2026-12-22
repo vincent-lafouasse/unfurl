@@ -141,10 +141,10 @@ def renderFailures (_ : Unit) : List String :=
   renderTests () |>.filter (!·.snd) |>.map Prod.fst
 
 abbrev Input :=
-  List UInt8 × Nat
+  List UInt8
 
 abbrev Output :=
-  Except Error (UInt8 × Nat)
+  Except Error (UInt8 × ByteSlice)
 
 abbrev Case :=
   TestSuite.Case Input Output
@@ -152,13 +152,21 @@ abbrev Case :=
 def lexeme (bs : List UInt8) : ByteSlice :=
   ByteArray.mk bs.toArray
 
+def embed (bs : List UInt8) : ByteSlice :=
+  let before := bytes "ab"
+  let after := bytes "41"
+  (lexeme (before ++ bs ++ after)).slice before.length (before.length + bs.length)
+
 def run (input : Input) : Output :=
-  let (source, start) := input
-  let atBackslash := { Cursor.new (ByteArray.mk source.toArray) with index := start }
-  parse atBackslash |>.map λ (b, l) => (b, l.index)
+  let s := embed input
+  if h : s.front? = some '\\'.toUInt8 then
+    parse s h
+  else
+    have : Inhabited Output := ⟨.error (.invalid s)⟩
+    panic! "escape test input must start with a backslash"
 
 def renderOutput : Output → String
-  | .ok (b, next) => s!".ok (byte {hexByte b}, next index {next})"
+  | .ok (b, rest) => s!".ok (byte {hexByte b}, rest {render rest.toByteArray.toList})"
   | .error e => toString e
 
 def report (case : Case) (actual : Output) : String :=
@@ -166,89 +174,54 @@ def report (case : Case) (actual : Output) : String :=
     s!"{case.name} OK"
   else
     s!"{bold "FAIL"} {case.name}\n" ++
-    s!"  {dim "input:      "} {render case.input.fst}\n" ++
-    s!"  {dim "start index:"} {case.input.snd}\n" ++
-    s!"  {dim "expected:   "} {renderOutput case.expected}\n" ++
-    s!"  {dim "actual:     "} {renderOutput actual}\n"
+    s!"  {dim "input:   "} {render case.input}\n" ++
+    s!"  {dim "expected:"} {renderOutput case.expected}\n" ++
+    s!"  {dim "actual:  "} {renderOutput actual}\n"
 
-def prefixes : List (List UInt8) :=
-  [[], bytes "ab"]
-
-def suffixes : List (List UInt8) :=
+def everywhere : List (List UInt8) :=
   [[], bytes "z", bytes "2", [quote], [backslash], [newline]]
 
-def everywhere : List (List UInt8 × List UInt8) :=
-  prefixes.flatMap λ pre => suffixes.map (pre, ·)
+def once : List (List UInt8) :=
+  [bytes "z"]
 
-def once : List (List UInt8 × List UInt8) :=
-  [(bytes "ab", bytes "z")]
+def valid (rests : List (List UInt8)) (name : String) (escape : List UInt8) (byte : UInt8) : List Case :=
+  rests.map λ rest => ⟨name, escape ++ rest, .ok (byte, lexeme rest)⟩
 
-def inContext (placements : List (List UInt8 × List UInt8)) (name : String) (escape : List UInt8)
-    (expected : Nat → Output) : List Case :=
-  placements.map λ (pre, post) =>
-    ⟨name, (pre ++ escape ++ post, pre.length), expected pre.length⟩
+def invalid (rests : List (List UInt8)) (name : String) (escape : List UInt8) : List Case :=
+  rests.map λ rest => ⟨name, escape ++ rest, .error (.invalid (lexeme escape))⟩
 
-def atEof (name : String) (escape : List UInt8) (expected : Output) : List Case :=
-  prefixes.map λ pre => ⟨name, (pre ++ escape, pre.length), expected⟩
+def unterminated (name : String) (escape : List UInt8) : Case :=
+  ⟨name, escape, .error (.unterminated (lexeme escape))⟩
 
 def simpleCases : List Case :=
   simpleEscapes.flatMap λ (l, b) =>
-    inContext (if [byte 'n', quote, backslash, byte '\''].contains l then everywhere else once) "simple escape" [backslash, l] λ start => .ok (b, start + 2)
+    valid (if [byte 'n', quote, backslash, byte '\''].contains l then everywhere else once) "simple escape" [backslash, l] b
 
 def hexCases : List Case :=
   hexDigits.flatMap λ (hi, h) =>
     hexDigits.flatMap λ (lo, n) =>
-      inContext (if hi == byte '4' && lo == byte '1' then everywhere else once) "hex escape" [backslash, byte 'x', hi, lo] λ start =>
-        .ok (h * 16 + n, start + 4)
+      valid (if hi == byte '4' && lo == byte '1' then everywhere else once) "hex escape" [backslash, byte 'x', hi, lo] (h * 16 + n)
 
 def unknownEscapeCases : List Case :=
-  (allBytes.filter λ b => !isLetter b && b != byte 'x' && b != newline).flatMap λ b =>
-    inContext (if b == byte 'q' then everywhere else once) "unknown escape" [backslash, b] λ _ => .error (.invalid (lexeme [backslash, b]))
-
-def badHexDigit (b : UInt8) : Bool :=
-  !isHexDigit b && b != quote && b != newline
+  (allBytes.filter λ b => !isLetter b && b != byte 'x').flatMap λ b =>
+    invalid (if b == byte 'q' then everywhere else once) "unknown escape" [backslash, b]
 
 def badFirstHexDigitCases : List Case :=
-  (allBytes.filter badHexDigit).flatMap λ b =>
-    let escape := [backslash, byte 'x', b, byte '0']
-    inContext (if b == byte 'g' then everywhere else once) "bad first hex digit" escape λ _ => .error (.invalid (lexeme (escape.take 3)))
+  (allBytes.filter (!isHexDigit ·)).flatMap λ b =>
+    invalid (if b == byte 'g' then everywhere else [bytes "0"]) "bad first hex digit" [backslash, byte 'x', b]
 
 def badSecondHexDigitCases : List Case :=
-  (allBytes.filter badHexDigit).flatMap λ b =>
-    let escape := [backslash, byte 'x', byte '0', b]
-    inContext (if b == byte 'g' then everywhere else once) "bad second hex digit" escape λ _ =>
-      .error (.invalid (lexeme escape))
-
-def cutShort (name : String) (escape : List UInt8) : List Case :=
-  let expected := .error (.unterminated (lexeme escape))
-  atEof name escape expected ++
-    prefixes.flatMap λ pre =>
-      [quote, newline].map λ cut =>
-        ⟨name, (pre ++ escape ++ [cut], pre.length), expected⟩
+  (allBytes.filter (!isHexDigit ·)).flatMap λ b =>
+    invalid (if b == byte 'g' then everywhere else once) "bad second hex digit" [backslash, byte 'x', byte '0', b]
 
 def unterminatedCases : List Case :=
-  atEof "backslash" [backslash] (.error (.unterminated (lexeme [backslash]))) ++
-    prefixes.map (λ pre =>
-      ⟨"backslash newline", (pre ++ [backslash, newline], pre.length),
-        .error (.unterminated (lexeme [backslash]))⟩) ++
-    cutShort "hex no digits" [backslash, byte 'x'] ++
-    hexDigits.flatMap λ (d, _) => cutShort "hex one digit" [backslash, byte 'x', d]
-
-def endings : List (List UInt8) :=
-  [[], [quote], [newline]]
-
-def invalidThenEndCases : List Case :=
-  let invalidAt (name : String) (escape : List UInt8) : List Case :=
-    prefixes.flatMap λ pre =>
-      endings.map λ post => ⟨name, (pre ++ escape ++ post, pre.length), .error (.invalid (lexeme escape))⟩
-  invalidAt "unknown escape then end" [backslash, byte 'q'] ++
-    invalidAt "bad first hex digit then end" [backslash, byte 'x', byte 'g'] ++
-    invalidAt "bad first hex digit 0x00 then end" [backslash, byte 'x', 0x00] ++
-    invalidAt "bad second hex digit then end" [backslash, byte 'x', byte '0', byte 'g']
+  unterminated "backslash" [backslash] ::
+    unterminated "hex no digits" [backslash, byte 'x'] ::
+    hexDigits.map λ (d, _) => unterminated "hex one digit" [backslash, byte 'x', d]
 
 def unnumberedCases : List Case :=
   simpleCases ++ hexCases ++ unknownEscapeCases ++ badFirstHexDigitCases ++ badSecondHexDigitCases ++
-    unterminatedCases ++ invalidThenEndCases
+    unterminatedCases
 
 def cases : List Case :=
   let total := unnumberedCases.length
