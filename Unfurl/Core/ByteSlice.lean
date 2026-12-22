@@ -48,29 +48,20 @@ public partial def any (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
 public def all (pred : UInt8 → Bool) (s : ByteSlice) : Bool :=
   not <| s.any (Combinator.not pred)
 
-structure TraversalRemainder where
-  bytes : Option ByteSlice
-  string : Option String.Slice
-
-private partial def coTraverse (str : String.Slice) (s : ByteSlice) : Option TraversalRemainder :=
+private partial def coTraverse (str : String.Slice) (s : ByteSlice) : ByteSlice × String.Slice :=
   match s.front?, str.front? with
-  | none, none => none
-  | none, some _ => some ⟨none, some str⟩
-  | some _, none => some ⟨some s, none⟩
   | some b, some c =>
-    if c == b
-    then s.popFront.coTraverse str.popFront
-    else some ⟨some s, some str⟩
+    if c == b then s.popFront.coTraverse str.popFront else (s, str)
+  | _, _ => (s, str)
 
 @[inline]
 public def startsWith (str : String.Slice) (s : ByteSlice) : Bool :=
-  match s.coTraverse str with
-  | some ⟨some _, none⟩ | none => true
-  | _ => false
+  s.coTraverse str |>.snd.isEmpty
 
 @[inline]
 public def isString (str : String.Slice) (s : ByteSlice) : Bool :=
-  s.coTraverse str |>.isNone
+  let (bytes, chars) := s.coTraverse str
+  bytes.isEmpty && chars.isEmpty
 
 private partial def pushUnicode (acc : String) (s : ByteSlice) : String :=
   match s.front?, s.byteArray.utf8DecodeChar? s.start |>.filter (·.utf8Size ≤ s.size) with
