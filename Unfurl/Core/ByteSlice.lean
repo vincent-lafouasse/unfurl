@@ -72,8 +72,15 @@ public def startsWith (str : String.Slice) (s : ByteSlice) : Bool :=
 public def isString (str : String.Slice) (s : ByteSlice) : Bool :=
   s.coTraverse str |>.isNone
 
+private partial def pushUnicode (acc : String) (s : ByteSlice) : String :=
+  match s.front?, s.byteArray.utf8DecodeChar? s.start |>.filter (·.utf8Size ≤ s.size) with
+  | none, _ => acc
+  | some _, some c => pushUnicode (acc.push c) (s.drop c.utf8Size)
+  | some byte, none => pushUnicode (acc.push byte) s.popFront
+
+@[no_expose]
 public instance : ToString ByteSlice where
-  toString s := foldl (λ acc byte => acc.push byte) "" s
+  toString := pushUnicode ""
 
 public instance : Coe ByteArray ByteSlice where
   coe := ByteArray.toByteSlice
