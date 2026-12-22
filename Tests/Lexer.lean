@@ -3,10 +3,60 @@ module
 import all Unfurl.SExpr
 import Unfurl.Core.ByteSlice
 
+import all Tests.Escape
+
 public import Tests.Infra.Instances
 public import Tests.Infra.TestSuite
 
 namespace LexerTest
+
+namespace Format
+
+open SExpr
+
+def byte (b : UInt8) : String :=
+  if b == '\\'.toUInt8 then EscapeTest.red "\\"
+  else if b == '"'.toUInt8 || b < 0x20 || b ≥ 0x7f then EscapeTest.cyan (Escape.render b)
+  else (Char.ofUInt8 b).toString
+
+def char (c : Char) : String :=
+  if c.toNat < 128 then byte c.toUInt8 else c.toString
+
+def quoted (bytes : ByteArray) : String :=
+  let content :=
+    match String.fromUTF8? bytes with
+    | some s => s.toList.map char
+    | none => bytes.toList.map byte
+  "\"" ++ String.join content ++ "\""
+
+def lexeme (s : ByteSlice) : String :=
+  quoted s.toByteArray
+
+def token : Token → String
+  | .identifier s => s!"Identifier({lexeme s})"
+  | .string s => s!"String({lexeme s})"
+  | tok => toString tok
+
+def error : Error → String
+  | .unrecognizedChar c => s!"UnrecognizedChar({quoted c.toString.toUTF8})"
+  | .malformedCharacter b => s!"MalformedCharacter({quoted (ByteArray.mk #[b])})"
+  | .malformedAtom s => s!"MalformedAtom({lexeme s})"
+  | .malformedUnsigned s => s!"MalformedUnsigned({lexeme s})"
+  | .invalidEscape s => s!"InvalidEscape({lexeme s})"
+  | .unterminatedEscape s => s!"UnterminatedEscape({lexeme s})"
+  | err@(.unterminatedString _) => toString err
+
+def output (ok : α → String) : Except Error α → String
+  | .ok a => s!"ok: {ok a}"
+  | .error err => s!"error: {error err}"
+
+def tokens (toks : List Token) : String :=
+  s!"[{", ".intercalate (toks.map token)}]"
+
+def failure (name : String) (input : ByteArray) (expected actual : String) : String :=
+  s!"{name}\nfor input\n\t{quoted input}\nexpected\n\t{expected}\nwas\n\t{actual}\n"
+
+end Format
 
 namespace Basic
 
@@ -119,8 +169,8 @@ def formatSuccess (caseName : String) : String :=
   s!"{caseName} OK"
 
 def formatFailure (case : Case) (actual : Output) : String :=
-  s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
-    s!"was\n\t{actual}\n"
+  Format.failure case.name case.input.toUTF8
+    (Format.output Format.token case.expected) (Format.output Format.token actual)
 
 def run (input : Input) : Output :=
   Cursor.new input.toUTF8 |> nextToken |> Except.map Prod.fst
@@ -226,8 +276,8 @@ def run (input : Input) : Output :=
   tokenize (Cursor.new input.toUTF8) #[]
 
 def report (case : Case) (actual : Output) : String :=
-  s!"{case.name}\n" ++ s!"for input\n\t{case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
-    s!"was\n\t{actual}\n"
+  Format.failure case.name case.input.toUTF8
+    (Format.output Format.tokens case.expected) (Format.output Format.tokens actual)
 
 abbrev Checker :=
   TestSuite.Checker Input Output
@@ -440,15 +490,12 @@ abbrev Output :=
 abbrev Case :=
   TestSuite.Case Input Output
 
-def hexBytes (bytes : List UInt8) : String :=
-  " ".intercalate (bytes.map λ b => "0x" ++ String.ofList (Nat.toDigits 16 b.toNat))
-
 def run (input : Input) : Output :=
   Tokenize.tokenize (Cursor.new (ByteArray.mk input.toArray)) #[]
 
 def report (case : Case) (actual : Output) : String :=
-  s!"{case.name}\n" ++ s!"for input bytes\n\t{hexBytes case.input}\n" ++ s!"expected\n\t{case.expected}\n" ++
-    s!"was\n\t{actual}\n"
+  Format.failure case.name (ByteArray.mk case.input.toArray)
+    (Format.output Format.tokens case.expected) (Format.output Format.tokens actual)
 
 abbrev Checker :=
   TestSuite.Checker Input Output
