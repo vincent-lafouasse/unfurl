@@ -120,6 +120,9 @@ def parseToken (l : Cursor) (h : l.front?.isSome) : Except Error (Token × Curso
   else do
     let some (lexeme, pastEnd) := gatherWord l |
       throw <| .unrecognizedChar <| l.frontAsUnicode?.getD start
+    if Numeral.isUnsigned lexeme then
+      let n ← Numeral.parseUnsigned lexeme |>.mapError .malformedUnsigned
+      return (.unsigned n, pastEnd)
     let some token := wordToToken? start lexeme | throw (.malformedAtom lexeme)
     pure (token, pastEnd)
 
