@@ -58,14 +58,15 @@ namespace Atom
 
 -- proof that it starts on a quote ? termination proof ?
 partial def gatherString (cursor : Cursor) : Except Error (ByteSlice × Cursor) := do
-  let rec gotoClosingQuote (cursor : Cursor) : Option Cursor :=
-    match Char.ofUInt8 <$> cursor.front? with
-    | none | some '\n' => none
-    | some '"' => some cursor
-    | some '\\' =>
+  let rec gotoClosingQuote (cursor : Cursor) : Option Cursor := do
+    let c ← cursor.front?
+    match (c : Char) with
+    | '\n' => none
+    | '"' => some cursor
+    | '\\' =>
       if cursor.peekingAtChar '\n' then none
       else gotoClosingQuote cursor.advance.advance
-    | some _ => gotoClosingQuote cursor.advance
+    | _ => gotoClosingQuote cursor.advance
   let some closingQuote := gotoClosingQuote cursor.advance | throw (.unterminatedString cursor.index)
   pure (cursor.advance.sliceTo closingQuote, closingQuote.advance)
 

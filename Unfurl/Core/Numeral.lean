@@ -14,10 +14,10 @@ public def isValidNat (s : ByteSlice) : Bool :=
   s.size != 0 && allDigits && not badLeadingZero
 
 public def isValidInt (s : ByteSlice) : Bool :=
-  match Char.ofUInt8 <$> s.front? with
-  | none => false
-  | some '-' => not (s.isString "-0") && isValidNat s.popFront
-  | some _ => isValidNat s
+  s.front?.any λ c =>
+    match (c : Char) with
+    | '-' => not (s.isString "-0") && isValidNat s.popFront
+    | _ => isValidNat s
 
 -- ideally i would pass a proof that it's valid but error path should be
 -- unreachable so it's fine
