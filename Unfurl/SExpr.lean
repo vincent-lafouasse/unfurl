@@ -97,9 +97,9 @@ def gatherWord (cursor : Cursor) : Option (ByteSlice × Cursor) :=
   let lexeme := cursor.sliceTo pastEnd
   (!lexeme.isEmpty).thenSome (lexeme, pastEnd)
 
-def wordToToken (start : UInt8) (lexeme : ByteSlice) : Except Error Token :=
+def wordToToken (lexeme : ByteSlice) : Except Error Token :=
   let token? :=
-    if Numeral.isIntStartByte start then
+    if lexeme.front?.any Numeral.isIntStartByte then
       Numeral.isValidInt lexeme
         |>.then λ () => Token.integer <| Numeral.parseInt lexeme
     else
@@ -110,7 +110,7 @@ def wordToToken (start : UInt8) (lexeme : ByteSlice) : Except Error Token :=
 def parseWord (cursor : Cursor) (start : UInt8) (_h : cursor.front? = some start) : Except Error (Token × Cursor) := do
   let some (lexeme, pastEnd) := gatherWord cursor |
     throw <| cursor.frontAsUnicode?.elim (.malformedCharacter start) .unrecognizedChar
-  let token ← wordToToken start lexeme
+  let token ← wordToToken lexeme
   pure (token, pastEnd)
 
 def parseStringOrWord (cursor : Cursor) (start : UInt8) (h : cursor.front? = some start) : Except Error (Token × Cursor) :=
