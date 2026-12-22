@@ -48,12 +48,12 @@ public def peekingAtString (s : String.Slice) (cursor : Cursor) : Bool :=
   cursor.advance.lookingAtString s
 
 @[inline]
-public def any (pred : UInt8 → Bool) (cursor : Cursor) : Bool :=
+public def frontSatisfies (pred : UInt8 → Bool) (cursor : Cursor) : Bool :=
   cursor.front?.filter pred |>.isSome
 
 @[inline]
 public def lookingAtChar (c : Char) (cursor : Cursor) : Bool :=
-  cursor.any (· == c)
+  cursor.frontSatisfies (· == c)
 
 @[inline]
 public def peekingAtChar (c : Char) (cursor : Cursor) : Bool :=
@@ -68,7 +68,7 @@ public partial def advanceWhile (pred : Cursor → Bool) (cursor : Cursor) :=
 
 @[inline]
 public def advanceWhileByte (pred : UInt8 → Bool) (cursor : Cursor) :=
-  cursor.advanceWhile (·.any pred)
+  cursor.advanceWhile (·.frontSatisfies pred)
 
 @[inline]
 public def skipWhitespace (cursor : Cursor) :=
