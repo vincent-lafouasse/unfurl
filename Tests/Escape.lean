@@ -8,7 +8,7 @@ public import Tests.Infra.TestSuite
 
 namespace EscapeTest
 
-open Escape
+open Escape Numeral
 
 def hexByte (b : UInt8) : String :=
   let digit (n : UInt8) := "0123456789ABCDEF".toList[n.toNat]!

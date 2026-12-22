@@ -3,6 +3,7 @@ module
 public import Unfurl.Core.ByteSlice
 public import Unfurl.Core.Ascii
 
+import Base.Bool
 import Base.Combinator
 
 namespace Numeral
@@ -33,5 +34,39 @@ public def parseInt (s : ByteSlice) : Int :=
 @[inline]
 public def isIntStartByte : UInt8 → Bool :=
   Combinator.either UInt8.isDigit (· == '-')
+
+def inRange (range : Std.Rcc UInt8) : UInt8 → Bool :=
+  Combinator.both (range.lower ≤ ·) (· ≤ range.upper)
+
+def ascii0 :=
+  '0'.toUInt8
+
+def ascii9 :=
+  '9'.toUInt8
+
+def asciiA :=
+  'A'.toUInt8
+
+def asciiF :=
+  'F'.toUInt8
+
+def from09? x :=
+  inRange (ascii0...=ascii9) x |>.thenSome (x - ascii0)
+
+def toUpper (x : UInt8) :=
+  x |> Char.ofUInt8 |> Char.toUpper |>.toUInt8
+
+def fromAF? x :=
+  let x := toUpper x
+  inRange (asciiA...=asciiF) x |>.thenSome (10 + x - asciiA)
+
+@[inline]
+public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
+  from09? hexDigit <|> fromAF? hexDigit
+
+@[inline]
+public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
+  let nibble := nibble &&& 0x0f
+  if nibble < 10 then ascii0 + nibble else 'a'.toUInt8 + nibble - 10
 
 end Numeral

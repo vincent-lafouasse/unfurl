@@ -5,6 +5,7 @@ import Std.Data.Iterators.Producers.Range
 import Base.Bool
 import Base.Option
 public import Unfurl.Core.Cursor
+public import Unfurl.Core.Numeral
 
 namespace Escape
 
@@ -80,48 +81,14 @@ public def byteOfTag? (tag : UInt8) : Option UInt8 :=
 public def tagOfByte? (byte : UInt8) : Option UInt8 :=
   bsearch? byte byteTagTable
 
-def inRange (range : Std.Rcc UInt8) : UInt8 → Bool :=
-  Combinator.both (range.lower ≤ ·) (· ≤ range.upper)
-
-def ascii0 :=
-  '0'.toUInt8
-
-def ascii9 :=
-  '9'.toUInt8
-
-def asciiA :=
-  'A'.toUInt8
-
-def asciiF :=
-  'F'.toUInt8
-
-def from09? x :=
-  inRange (ascii0...=ascii9) x |>.thenSome (x - ascii0)
-
-def toUpper (x : UInt8) :=
-  x |> Char.ofUInt8 |> Char.toUpper |>.toUInt8
-
-def fromAF? x :=
-  let x := toUpper x
-  inRange (asciiA...=asciiF) x |>.thenSome (10 + x - asciiA)
-
-@[inline]
-public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
-  from09? hexDigit <|> fromAF? hexDigit
-
-@[inline]
-public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
-  let nibble := nibble &&& 0x0f
-  if nibble < 10 then ascii0 + nibble else 'a'.toUInt8 + nibble - 10
-
 public def parse (s : ByteSlice) (_h : s.front? = some '\\'.toUInt8) : Except Error (UInt8 × ByteSlice) := do
   let some tag := s[1]? | throw (.unterminated s)
   if let some byte := byteOfTag? tag then return (byte, s.drop 2)
   if tag != 'x' then throw (.invalid <| s.take 2)
   let some msDigit := s[2]? | throw (.unterminated s)
-  let some msn := nibbleOfHexDigit? msDigit | throw (.invalid <| s.take 3)
+  let some msn := Numeral.nibbleOfHexDigit? msDigit | throw (.invalid <| s.take 3)
   let some lsDigit := s[3]? | throw (.unterminated s)
-  let some lsn := nibbleOfHexDigit? lsDigit | throw (.invalid <| s.take 4)
+  let some lsn := Numeral.nibbleOfHexDigit? lsDigit | throw (.invalid <| s.take 4)
   pure (msn * 16 + lsn, s.drop 4)
 
 @[inline]
@@ -130,7 +97,7 @@ public def render (byte : UInt8) : String :=
     let tag := Char.ofUInt8 tag
     s!"\\{tag}"
   else
-    let digits := [byte / 16, byte % 16] |>.map hexDigitOfNibble |>.map Char.ofUInt8
+    let digits := [byte / 16, byte % 16] |>.map Numeral.hexDigitOfNibble |>.map Char.ofUInt8
     s!"\\x{digits[0]!}{digits[1]!}"
 
 end Escape
