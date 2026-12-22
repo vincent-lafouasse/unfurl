@@ -106,9 +106,9 @@ def gatherWord (l : Cursor) : Option (ByteSlice × Cursor) :=
 
 @[inline]
 def wordToToken? (start : UInt8) (lexeme : ByteSlice) : Option Token :=
-  if Decimal.isIntStartByte start then
-    Decimal.isValidInt lexeme
-      |>.then λ () => Token.integer <| Decimal.parseInt lexeme
+  if Numeral.isIntStartByte start then
+    Numeral.isValidInt lexeme
+      |>.then λ () => Token.integer <| Numeral.parseInt lexeme
   else
     CIdentifier.isValid lexeme
       |>.thenSome (.identifier lexeme)

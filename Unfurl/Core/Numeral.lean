@@ -5,7 +5,7 @@ public import Unfurl.Core.Ascii
 
 import Base.Combinator
 
-namespace Decimal
+namespace Numeral
 
 public def isValidNat (s : ByteSlice) : Bool :=
   let badLeadingZero := s.size > 1 && s.startsWith "0"
@@ -34,4 +34,4 @@ public def parseInt (s : ByteSlice) : Int :=
 public def isIntStartByte :=
   Combinator.either UInt8.isDigit (· == '-')
 
-end Decimal
+end Numeral
