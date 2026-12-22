@@ -24,8 +24,10 @@ public def atEnd : Bool :=
 public def advance : Cursor :=
   if l.atEnd then l else { l with index := l.index + 1 }
 
-public partial def skip (n : Nat) (l : Cursor) : Cursor :=
-  if n == 0 then l else l.advance.skip (n - 1)
+public def skip (n : Nat) (l : Cursor) : Cursor :=
+  match n with
+  | 0 => l
+  | n + 1 => l.advance.skip n
 
 @[inline]
 public def take (n : Nat) (l : Cursor) : ByteSlice × Cursor :=
