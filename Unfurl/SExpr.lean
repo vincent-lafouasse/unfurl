@@ -147,7 +147,6 @@ def nextToken (l : Cursor) : Except Error (Token × Cursor) := do
   match (c : Char) with
   | '(' => pure (.leftParen, l.advance)
   | ')' => pure (.rightParen, l.advance)
-  | '"' => Atom.parseString l
   | _ => Atom.parse l h
 
 end SExpr
