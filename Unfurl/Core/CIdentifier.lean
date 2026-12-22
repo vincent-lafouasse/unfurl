@@ -17,7 +17,7 @@ public def isBodyByte : UInt8 → Bool :=
 
 public def isValid (s : ByteSlice) : Bool :=
   let startOk := s.front?.any isStartByte
-  let restOk := s.foldl (λ acc b => acc && isBodyByte b) true
+  let restOk := s.all isBodyByte
   startOk && restOk
 
 end CIdentifier
