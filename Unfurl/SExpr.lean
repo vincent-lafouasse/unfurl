@@ -102,7 +102,8 @@ def parseString (l : Cursor) : Except Error (Token × Cursor) :=
 
 def nextToken (l : Cursor) : Except Error (Token × Cursor) := do
   let l := skipTrivia l
-  let some c := l.front? | return (.eof, l)
+  let some ⟨c, h⟩ := l.front?.attach | return (.eof, l)
+  let h : l.front?.isSome := Option.isSome_of_eq_some h
   match (c : Char) with
   | '(' => pure (.leftParen, l.advance)
   | ')' => pure (.rightParen, l.advance)
