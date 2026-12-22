@@ -15,12 +15,20 @@ public def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
 @[inline]
+public def take (s : ByteSlice) (n : Nat) :=
+  s[*...n]
+
+@[inline]
+public def drop (s : ByteSlice) (n : Nat) :=
+  s[n...*]
+
+@[inline]
 public def pop (s : ByteSlice) :=
-  ByteSlice.slice s 0 (s.size - 1)
+  s.take (s.size - 1)
 
 @[inline]
 public def popFront (s : ByteSlice) :=
-  ByteSlice.slice s 1
+  s.drop 1
 
 @[inline]
 public def get? (i : Nat) (s : ByteSlice) : Option UInt8 :=
