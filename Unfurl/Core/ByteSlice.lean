@@ -15,11 +15,11 @@ public def isEmpty (s : ByteSlice) : Bool :=
   s.start == s.stop
 
 @[inline]
-public def take (s : ByteSlice) (n : Nat) :=
+public def take (n : Nat) (s : ByteSlice) :=
   s[*...n]
 
 @[inline]
-public def drop (s : ByteSlice) (n : Nat) :=
+public def drop (n : Nat) (s : ByteSlice) :=
   s[n...*]
 
 @[inline]
