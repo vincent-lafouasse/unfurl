@@ -19,8 +19,6 @@ public def isValidInt (s : ByteSlice) : Bool :=
     | '-' => not (s.isString "-0") && isValidNat s.popFront
     | _ => isValidNat s
 
--- ideally i would pass a proof that it's valid but error path should be
--- unreachable so it's fine
 @[inline]
 public def parseNat (s : ByteSlice) : Nat :=
   let fromAscii (c : UInt8) : Nat := (c - '0'.toUInt8).toNat
