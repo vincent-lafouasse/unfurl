@@ -56,8 +56,9 @@ instance : ToString Error where
 
 namespace Atom
 
--- proof that it starts on a quote ? termination proof ?
-partial def gatherString (cursor : Cursor) : Except Error (ByteSlice × Cursor) := do
+-- termination proof ?
+partial def gatherString (cursor : Cursor) (_h : cursor.front? = some '"'.toUInt8) :
+    Except Error (ByteSlice × Cursor) := do
   let rec gotoClosingQuote (cursor : Cursor) : Option Cursor := do
     let c ← cursor.front?
     match (c : Char) with
@@ -78,9 +79,9 @@ partial def validateString (s : ByteSlice) : Except Error Unit := do
   else
     validateString s.popFront
 
--- todo: proof that it starts on a quote
-def parseString (cursor : Cursor) : Except Error (Token × Cursor) := do
-  let (lexeme, pastEnd) ← gatherString cursor
+def parseString (cursor : Cursor) (h : cursor.front? = some '"'.toUInt8) :
+    Except Error (Token × Cursor) := do
+  let (lexeme, pastEnd) ← gatherString cursor h
   let () ← validateString lexeme
   pure (.string lexeme, pastEnd)
 
@@ -116,7 +117,7 @@ def parseWord (cursor : Cursor) : Except Error (Token × Cursor) := do
   pure (token, pastEnd)
 
 def parseStringOrWord (cursor : Cursor) : Except Error (Token × Cursor) :=
-  if cursor.lookingAtChar '"' then parseString cursor else parseWord cursor
+  if h : cursor.front? = some '"'.toUInt8 then parseString cursor h else parseWord cursor
 
 def parse (cursor : Cursor) : Except Error (Token × Cursor) := do
   let (token, pastEnd) ← parseStringOrWord cursor
