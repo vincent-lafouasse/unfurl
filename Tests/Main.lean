@@ -6,31 +6,10 @@ import all Tests.ByteSlice
 import all Tests.Escape
 
 open TestSuite in
-def lexerRunSuite : IO UInt32 := do
-  let suite := LexerTest.suite
-  let outcomes := checkSuite suite
-  let summary ← present outcomes
-  let () ← IO.println s!"Lexer tests: {summary.passed}/{summary.total}"
-  let exit := if summary.ok then 0 else 1
-  pure exit
-
-open TestSuite in
-def tokenizeRunSuite : IO UInt32 := do
-  let suite := LexerTest.Tokenize.suite
-  let outcomes := checkSuite suite
-  let summary ← present outcomes
-  let () ← IO.println s!"Tokenize tests: {summary.passed}/{summary.total}"
-  let exit := if summary.ok then 0 else 1
-  pure exit
-
-open TestSuite in
-def lexerBytesRunSuite : IO UInt32 := do
-  let suite := LexerTest.Bytes.suite
-  let outcomes := checkSuite suite
-  let summary ← present outcomes
-  let () ← IO.println s!"Lexer byte tests: {summary.passed}/{summary.total}"
-  let exit := if summary.ok then 0 else 1
-  pure exit
+def runSuite [BEq β] (label : String) (suite : TestSuite α β) : IO UInt32 := do
+  let summary ← present (checkSuite suite)
+  let () ← IO.println s!"{label}: {summary.passed}/{summary.total}"
+  pure <| if summary.ok then 0 else 1
 
 def byteSliceRun : IO UInt32 := do
   let failures := ByteSliceTest.testByteSliceFailures
@@ -68,8 +47,8 @@ public def main : IO UInt32 := do
   if lexerBasic != 0 then return lexerBasic
   let escape ← escapeRunSuite
   if escape != 0 then return escape
-  let lexer ← lexerRunSuite
+  let lexer ← runSuite "Lexer tests" LexerTest.suite
   if lexer != 0 then return lexer
-  let tokenize ← tokenizeRunSuite
+  let tokenize ← runSuite "Tokenize tests" LexerTest.Tokenize.suite
   if tokenize != 0 then return tokenize
-  lexerBytesRunSuite
+  runSuite "Lexer byte tests" LexerTest.Bytes.suite
