@@ -8,26 +8,17 @@ import Base.Combinator
 
 namespace Numeral
 
-public def isValidNat (s : ByteSlice) : Bool :=
+def parseNat? (s : ByteSlice) : Option Nat :=
   let badLeadingZero := s.size > 1 && s.startsWith "0"
   let allDigits := s.all UInt8.isDigit
-  s.size != 0 && allDigits && not badLeadingZero
-
-public def isValidInt (s : ByteSlice) : Bool :=
-  s.front?.any λ c =>
-    match (c : Char) with
-    | '-' => not (s.isString "-0") && isValidNat s.popFront
-    | _ => isValidNat s
-
-@[inline]
-public def parseNat (s : ByteSlice) : Nat :=
+  let valid := s.size != 0 && allDigits && not badLeadingZero
   let fromAscii (c : UInt8) : Nat := (c - '0'.toUInt8).toNat
-  s.foldl (λ acc byte => 10 * acc + fromAscii byte) 0
+  valid |>.then λ () => s.foldl (λ acc byte => 10 * acc + fromAscii byte) 0
 
-@[inline]
-public def parseInt (s : ByteSlice) : Int :=
-  let (sign, s) := if s.startsWith "-" then (-1, s.popFront) else (1, s)
-  sign * parseNat s
+public def parseInt? (s : ByteSlice) : Option Int :=
+  if s.isString "-0" then none
+  else if s.startsWith "-" then parseNat? s.popFront |>.map (- ·)
+  else parseNat? s |>.map (↑·)
 
 @[inline]
 public def isIntStartByte : UInt8 → Bool :=

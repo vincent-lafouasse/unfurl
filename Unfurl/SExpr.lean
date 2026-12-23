@@ -104,8 +104,7 @@ def gatherWord (cursor : Cursor) : ByteSlice × Cursor :=
 def wordToToken (lexeme : ByteSlice) : Except Error Token :=
   let token? :=
     if lexeme.front?.any Numeral.isIntStartByte then
-      Numeral.isValidInt lexeme
-        |>.then λ () => Token.integer <| Numeral.parseInt lexeme
+      Numeral.parseInt? lexeme |>.map .integer
     else
       CIdentifier.isValid lexeme
         |>.thenSome (.identifier lexeme)
