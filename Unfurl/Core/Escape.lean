@@ -80,7 +80,7 @@ public def byteOfTag? (tag : UInt8) : Option UInt8 :=
 public def tagOfByte? (byte : UInt8) : Option UInt8 :=
   bsearch? byte byteTagTable
 
-public def parse (s : ByteSlice) (_h : s.front? = some '\\'.toUInt8) : Except Error (UInt8 × ByteSlice) := do
+public def parse (s : ByteSlice) (_onBackslash : s.front? = some '\\'.toUInt8) : Except Error (UInt8 × ByteSlice) := do
   let some tag := s[1]? | throw (.unterminated s)
   if let some byte := byteOfTag? tag then return (byte, s.drop 2)
   if tag != 'x' then throw (.invalid <| s.take 2)

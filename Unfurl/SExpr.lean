@@ -57,7 +57,7 @@ instance : ToString Error where
 namespace Atom
 
 -- termination proof ?
-partial def gatherString (cursor : Cursor) (_h : cursor.front? = some '"'.toUInt8) :
+partial def gatherString (cursor : Cursor) (_onQuote : cursor.front? = some '"'.toUInt8) :
     Except Error (ByteSlice × Cursor) := do
   let rec gotoClosingQuote (cursor : Cursor) : Option Cursor := do
     let c ← cursor.front?
