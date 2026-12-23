@@ -31,10 +31,6 @@ public def popFront (s : ByteSlice) : ByteSlice :=
   s.drop 1
 
 @[inline]
-public def get? (i : Nat) (s : ByteSlice) : Option UInt8 :=
-  if h : i < s.size then some s[i] else none
-
-@[inline]
 public def front? (s : ByteSlice) : Option UInt8 :=
   s[0]?
 
