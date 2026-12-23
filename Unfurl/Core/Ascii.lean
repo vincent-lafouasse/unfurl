@@ -22,6 +22,10 @@ public def UInt8.isUpper : UInt8 → Bool :=
   Char.isUpper ∘ Char.ofUInt8
 
 @[inline]
+public def UInt8.toUpper : UInt8 → UInt8 :=
+  Char.toUInt8 ∘ Char.toUpper ∘ Char.ofUInt8
+
+@[inline]
 public def UInt8.isAlpha : UInt8 → Bool :=
   Combinator.either isUpper isLower
 

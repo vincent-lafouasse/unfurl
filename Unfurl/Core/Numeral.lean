@@ -33,30 +33,12 @@ public def parseInt (s : ByteSlice) : Int :=
 public def isIntStartByte : UInt8 → Bool :=
   Combinator.either UInt8.isDigit (· == '-')
 
-def inRange (range : Std.Rcc UInt8) : UInt8 → Bool :=
-  Combinator.both (range.lower ≤ ·) (· ≤ range.upper)
-
-def ascii0 : UInt8 :=
-  '0'.toUInt8
-
-def ascii9 : UInt8 :=
-  '9'.toUInt8
-
-def asciiA : UInt8 :=
-  'A'.toUInt8
-
-def asciiF : UInt8 :=
-  'F'.toUInt8
-
 def nibbleOfDecimalDigit? (x : UInt8) : Option UInt8 :=
-  inRange (ascii0...=ascii9) x |>.thenSome (x - ascii0)
-
-def toUpper (x : UInt8) : UInt8 :=
-  x |> Char.ofUInt8 |> Char.toUpper |>.toUInt8
+  x.isDigit |>.thenSome (x - '0'.toUInt8)
 
 def nibbleOfHexLetter? (x : UInt8) : Option UInt8 :=
-  let x := toUpper x
-  inRange (asciiA...=asciiF) x |>.thenSome (10 + x - asciiA)
+  let x := x.toUpper
+  ('A'.toUInt8 ≤ x && x ≤ 'F'.toUInt8) |>.thenSome (10 + x - 'A'.toUInt8)
 
 @[inline]
 public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
@@ -65,6 +47,6 @@ public def nibbleOfHexDigit? (hexDigit : UInt8) : Option UInt8 :=
 @[inline]
 public def hexDigitOfNibble (nibble : UInt8) : UInt8 :=
   let nibble := nibble &&& 0x0f
-  if nibble < 10 then ascii0 + nibble else 'a'.toUInt8 + nibble - 10
+  if nibble < 10 then '0'.toUInt8 + nibble else 'a'.toUInt8 + nibble - 10
 
 end Numeral
