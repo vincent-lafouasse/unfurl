@@ -2,8 +2,6 @@ module
 
 import Std.Data.Iterators.Producers.Range
 
-import Base.Bool
-import Base.Option
 public import Unfurl.Core.Numeral
 
 namespace Escape

@@ -3,7 +3,6 @@ module
 public import Std.Data.ByteSlice
 
 public import Base.Combinator
-import Base.Bool
 import Base.String
 
 public import Unfurl.Core.Ascii
